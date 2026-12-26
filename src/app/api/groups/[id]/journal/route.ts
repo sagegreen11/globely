@@ -16,7 +16,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const { id } = await context.params;
   if (!(await memberRole(id, viewer.sub, viewer.stage))) return json({ error: "You are not in this group." }, 403);
   const entries = await sql(
-    `select j.*, p.display_name, p.photo_id
+    `select j.id, j.group_id, j.sub, j.body, j.entry_date, j.location, j.photo_id, j.caption, j.created_at, p.display_name
      from journal_entries j
      join profiles p on p.sub = j.sub and p.stage = $2
      where j.group_id = $1

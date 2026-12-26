@@ -94,9 +94,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         typeof body.icon === "string" ? body.icon : null,
         typeof body.kind === "string" ? body.kind : null,
         body.routeOrder !== undefined,
-        body.routeOrder === null ? null : Number(body.routeOrder),
-        Number.isFinite(Number(body.lat)) ? Number(body.lat) : null,
-        Number.isFinite(Number(body.lng)) ? Number(body.lng) : null,
+        body.routeOrder === undefined || body.routeOrder === null ? null : Number(body.routeOrder),
+        body.lat !== undefined && Number.isFinite(Number(body.lat)) ? Number(body.lat) : null,
+        body.lng !== undefined && Number.isFinite(Number(body.lng)) ? Number(body.lng) : null,
       ],
     );
     return json({ ok: true });

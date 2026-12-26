@@ -11,8 +11,6 @@ export default function ScrapbookPage() {
     <Shell>
       <main className="page stack">
         <GroupNav id={id} />
-        <p className="kicker">shared page</p>
-        <h1>Arrange the page</h1>
         <ScrapEditor groupId={id} pageId={pageId} />
       </main>
     </Shell>

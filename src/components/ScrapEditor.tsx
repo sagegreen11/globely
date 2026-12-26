@@ -65,6 +65,8 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
   const [status, setStatus] = useState("Loading page…");
   const [conflict, setConflict] = useState<Page | null>(null);
   const board = useRef<HTMLDivElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1.16);
   const drag = useRef<{ id: string; mode: "move" | "resize" | "rotate"; ox: number; oy: number; start: ScrapObject } | null>(null);
   const objectsRef = useRef(objects);
   objectsRef.current = objects;
@@ -88,6 +90,25 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
   }
 
   useEffect(() => { load().catch((error: Error) => setStatus(error.message)); }, [groupId, pageId]);
+
+  useEffect(() => {
+    const node = wrap.current;
+    if (!node) return;
+    const fit = () => {
+      const width = Math.max(node.clientWidth, node.getBoundingClientRect().width);
+      const byWidth = (width - 8) / 720;
+      const byHeight = Math.max(window.innerHeight - 210, 620) / 960;
+      setScale(Math.max(1.22, Math.min(1.62, Math.min(byWidth, byHeight * 1.12))));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(node);
+    window.addEventListener("resize", fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, [page]);
 
   function commit(next: ScrapObject[]) {
     setPast((stack) => [...stack.slice(-30), objectsRef.current]);
@@ -202,8 +223,8 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
       id: uid(),
       x: 80 + objects.length * 8,
       y: 90 + objects.length * 8,
-      w: partial.kind === "caption" ? 220 : 120,
-      h: partial.kind === "caption" ? 64 : 120,
+      w: partial.kind === "caption" ? 340 : partial.kind === "sticker" ? 280 : 280,
+      h: partial.kind === "caption" ? 100 : partial.kind === "sticker" ? 280 : 280,
       rotation: partial.kind === "tape" ? -8 : 0,
       z: (objects.at(-1)?.z ?? 0) + 1,
       ...partial,
@@ -217,14 +238,31 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
   if (!page) return <p>{status}</p>;
 
   return (
-    <div className="stack">
-      <div className="row">
-        <input className="plain" style={{ maxWidth: 240 }} value={page.title} onChange={(e) => setPage({ ...page, title: e.target.value })} />
-        <input className="plain" style={{ width: 90 }} type="number" value={page.trip_day ?? ""} onChange={(e) => setPage({ ...page, trip_day: Number(e.target.value) || null })} placeholder="Day" />
-        <button className="btn" onClick={() => save()}>Save</button>
-        <button className="btn secondary" onClick={() => { const previous = past.at(-1); if (!previous) return; setFuture([objects, ...future]); setObjects(previous); setPast(past.slice(0, -1)); }}>Undo</button>
-        <button className="btn secondary" onClick={() => { const next = future[0]; if (!next) return; setPast([...past, objects]); setObjects(next); setFuture(future.slice(1)); }}>Redo</button>
-        <span className="muted">{status}</span>
+    <div className="stack scrap-desk">
+      <div className="scrap-mast">
+        <p className="kicker">shared page</p>
+        <h1 className="hand scrap-page-title">{page.title || "The page itself"}</h1>
+        <span className="stamp scrap-kept">kept</span>
+        <span className="hand scrap-status">{status}</span>
+      </div>
+      <div className="row scrap-tools scrap-actions">
+        <input className="plain lined-search" style={{ maxWidth: 180 }} value={page.title} onChange={(e) => setPage({ ...page, title: e.target.value })} />
+        <input className="plain lined-search" style={{ width: 72 }} type="number" value={page.trip_day ?? ""} onChange={(e) => setPage({ ...page, trip_day: Number(e.target.value) || null })} placeholder="Day" />
+        <button className="keep-stamp" onClick={() => save()}>save</button>
+        <button className="send-hand" onClick={() => { const previous = past.at(-1); if (!previous) return; setFuture([objects, ...future]); setObjects(previous); setPast(past.slice(0, -1)); }}>undo</button>
+        <button className="send-hand" onClick={() => { const next = future[0]; if (!next) return; setPast([...past, objects]); setObjects(next); setFuture(future.slice(1)); }}>redo</button>
+        <button className="send-hand" onClick={() => add({ kind: "caption", text: "write here", font: "hand", fontSize: 36, color: "#493528", align: "center", bg: "rgba(255,253,247,0.88)", w: 340, h: 100 })}>caption</button>
+        <button className="send-hand" onClick={() => add({ kind: "note", text: "remember this", w: 260, h: 170, bg: "#fffdf7" })}>note</button>
+        <button className="send-hand" onClick={() => add({ kind: "tape", w: 210, h: 38 })}>tape</button>
+        <button className="send-hand" onClick={() => add({ kind: "shape", w: 240, h: 170, frame: "polaroid" })}>frame</button>
+        <label className="send-hand">photo
+          <input hidden type="file" accept="image/*" onChange={async (event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const photo = await uploadPhoto(file, groupId);
+            add({ kind: "photo", photoId: photo.id, frame: "polaroid", w: 360, h: 400, text: "" });
+          }} />
+        </label>
       </div>
       {conflict ? (
         <div className="notice">
@@ -239,31 +277,19 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
           }}>Load theirs</button>
         </div>
       ) : null}
-      <div className="chips">
+      <div className="chips scrap-papers">
         {BACKGROUNDS.map(([value, label]) => (
-          <button key={value} className={`chip ${page.background === value ? "on" : ""}`} onClick={() => setPage({ ...page, background: value })}>{label}</button>
+          <button key={value} className={`stamp-filter ${page.background === value ? "on" : ""}`} onClick={() => setPage({ ...page, background: value })}>{label.split(" ")[0]}</button>
         ))}
       </div>
-      <div className="toolbar">
-        <button className="btn secondary" onClick={() => add({ kind: "caption", text: "write here", font: "hand", fontSize: 28, color: "#493528", align: "center", bg: "rgba(255,253,247,0.88)", w: 240, h: 72 })}>Caption</button>
-        <button className="btn secondary" onClick={() => add({ kind: "note", text: "remember this", w: 160, h: 120, bg: "#fffdf7" })}>Note</button>
-        <button className="btn secondary" onClick={() => add({ kind: "tape", w: 140, h: 28 })}>Tape</button>
-        <button className="btn secondary" onClick={() => add({ kind: "shape", w: 160, h: 110, frame: "polaroid" })}>Frame</button>
-        <label className="btn secondary">Photo
-          <input hidden type="file" accept="image/*" onChange={async (event) => {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const photo = await uploadPhoto(file, groupId);
-            add({ kind: "photo", photoId: photo.id, frame: "polaroid", w: 180, h: 210, text: "" });
-          }} />
-        </label>
-        {selectedObject ? <>
+      {selectedObject ? (
+        <div className="toolbar scrap-tools">
           <button className="btn ghost" onClick={() => commit([...objects, { ...selectedObject, id: uid(), x: selectedObject.x + 16, y: selectedObject.y + 16, z: selectedObject.z + 1 }])}>Duplicate</button>
           <button className="btn ghost" onClick={() => commit(objects.filter((object) => object.id !== selectedObject.id))}>Delete</button>
           <button className="btn ghost" onClick={() => commit(objects.map((object) => object.id === selectedObject.id ? { ...object, z: object.z + 1 } : object))}>Bring forward</button>
           <button className="btn ghost" onClick={() => commit(objects.map((object) => object.id === selectedObject.id ? { ...object, z: object.z - 1 } : object))}>Send back</button>
-        </> : null}
-      </div>
+        </div>
+      ) : null}
       {selectedObject?.kind === "caption" || selectedObject?.kind === "note" || selectedObject?.kind === "photo" ? (
         <div className="card padded row">
           <input className="plain" value={selectedObject.text ?? ""} onChange={(e) => setObjects(objects.map((object) => object.id === selectedObject.id ? { ...object, text: e.target.value } : object))} />
@@ -293,22 +319,29 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
         </div>
       ) : null}
       <div className="editor-layout">
-        <aside className="card padded stack" style={{ maxHeight: 720, overflow: "auto" }}>
+        <aside className="sticker-shelf stack" style={{ maxHeight: 980, overflow: "auto" }}>
           {groups.map((group) => (
             <div key={group}>
               <p className="kicker">{group}</p>
-              <div className="chips">
+              <div className="sticker-tray">
                 {STICKERS.filter((sticker) => sticker.group === group).map((sticker) => (
-                  <button key={sticker.id} className="sticker-pick" title={sticker.label} aria-label={sticker.label} onClick={() => add({ kind: "sticker", stickerId: sticker.id, w: 108, h: 108 })} dangerouslySetInnerHTML={{ __html: sticker.svg }} />
+                  <button key={sticker.id} className="sticker-pick" title={sticker.label} aria-label={sticker.label} onClick={() => add({ kind: "sticker", stickerId: sticker.id, w: 300, h: 300 })} dangerouslySetInnerHTML={{ __html: sticker.svg }} />
                 ))}
               </div>
             </div>
           ))}
         </aside>
-        <div className="board-wrap">
+        <div className="board-wrap" ref={wrap}>
+          <span className="board-map-scrap" aria-hidden="true" />
+          <span className="board-paper-scrap" aria-hidden="true" />
+          <span className="board-ticket-scrap" aria-hidden="true" />
+          <span className="board-stamp-scrap" aria-hidden="true">arrive</span>
+          <span className="board-washi-scrap" aria-hidden="true" />
+          <div className="board-sizer" style={{ width: 720 * scale, height: 960 * scale, margin: "8px auto 0" }}>
           <div
-            className={`board ${backgroundClass}`}
+            className={`board layered-board ${backgroundClass}`}
             ref={board}
+            style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: 720, height: 960 }}
             onPointerMove={onPointerMove}
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
@@ -319,9 +352,14 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
               const file = event.dataTransfer.files?.[0];
               if (!file || !file.type.startsWith("image/")) return;
               const photo = await uploadPhoto(file, groupId);
-              add({ kind: "photo", photoId: photo.id, frame: "polaroid", w: 180, h: 210, text: "" });
+              add({ kind: "photo", photoId: photo.id, frame: "polaroid", w: 360, h: 400, text: "" });
             }}
           >
+            <span className="board-layer map-scrap" aria-hidden="true" />
+            <span className="board-layer paper-scrap" aria-hidden="true" />
+            <span className="board-layer ticket-scrap" aria-hidden="true">keep the ferry stub</span>
+            <span className="board-layer twine" aria-hidden="true" />
+            <span className="board-layer stamp-scrap" aria-hidden="true">posted</span>
             {[...objects].sort((a, b) => a.z - b.z).map((object) => {
               const sticker = object.stickerId ? stickerById(object.stickerId) : null;
               return (
@@ -338,7 +376,7 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
                     drag.current = { id: object.id, mode: "move", ox: start.x, oy: start.y, start: { ...object } };
                   }}
                 >
-                  {object.kind === "sticker" && sticker ? <span dangerouslySetInnerHTML={{ __html: sticker.svg }} /> : null}
+                  {object.kind === "sticker" && sticker ? <span className="sticker-art" dangerouslySetInnerHTML={{ __html: sticker.svg }} /> : null}
                   {object.kind === "photo" && object.photoId ? (
                     <figure style={{ margin: 0, height: "100%", background: object.frame === "plain" ? "transparent" : "#fffdf7", padding: object.frame === "polaroid" ? "8px 8px 28px" : 6, border: object.frame === "stamp" ? "6px dashed #245a78" : object.frame === "postcard" ? "8px solid #e8d6b5" : undefined }}>
                       <img src={photoUrl(object.photoId)!} alt="" style={{ width: "100%", height: object.frame === "polaroid" ? "78%" : "100%", objectFit: "cover" }} />
@@ -351,6 +389,7 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
                       color: object.color ?? "#493528", fontSize: object.fontSize ?? 24, fontWeight: object.bold ? 700 : 400, fontStyle: object.italic ? "italic" : "normal",
                       textAlign: object.align ?? "left", fontFamily: object.font === "serif" ? "var(--display)" : object.font === "sans" ? "var(--sans)" : "var(--hand)",
                       boxShadow: object.kind === "note" ? "0 8px 16px rgba(73,53,40,.12)" : undefined,
+                      overflow: "hidden", lineHeight: 1.05,
                     }}>{object.text}</div>
                   ) : null}
                   {object.kind === "tape" ? <div style={{ width: "100%", height: "100%", background: "repeating-linear-gradient(90deg, rgba(199,227,232,.92), rgba(199,227,232,.92) 10px, rgba(169,213,232,.75) 10px, rgba(169,213,232,.75) 14px)", boxShadow: "0 2px 4px rgba(73,53,40,.12)" }} /> : null}
@@ -362,6 +401,7 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
                 </div>
               );
             })}
+          </div>
           </div>
         </div>
       </div>

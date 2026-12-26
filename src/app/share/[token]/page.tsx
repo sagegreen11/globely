@@ -1,11 +1,12 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Shell } from "@/components/Shell";
+import { TripMap } from "@/components/TripMap";
 import { api, photoUrl } from "@/lib/client";
 
-type Pin = { id: string; lat: number; lng: number; label: string; note: string; photo_id: string | null; color: string; route_order: number | null };
+type Pin = { id: string; lat: number; lng: number; label: string; note: string; photo_id: string | null; color: string; icon?: string; route_order: number | null };
 type Shared = {
   groupName: string;
   destination: { name: string; lat: number; lng: number } | null;
@@ -15,7 +16,6 @@ type Shared = {
 
 export default function SharedMapPage() {
   const { token } = useParams<{ token: string }>();
-  const mapNode = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<Shared | null>(null);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<Pin | null>(null);
@@ -24,51 +24,66 @@ export default function SharedMapPage() {
     api<Shared>(`/api/share/${token}`).then(setData).catch((err: Error) => setError(err.message));
   }, [token]);
 
-  useEffect(() => {
-    if (!data || !mapNode.current) return;
-    let cancelled = false;
-    let map: { remove: () => void } | null = null;
-    import("leaflet").then((leaflet) => {
-      if (cancelled || !mapNode.current) return;
-      const L = leaflet.default;
-      const center: [number, number] = data.destination ? [data.destination.lat, data.destination.lng] : [20, 0];
-      const instance = L.map(mapNode.current).setView(center, data.destination ? 11 : 2);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(instance);
-      const route = data.pins.filter((pin) => pin.route_order).sort((a, b) => (a.route_order ?? 0) - (b.route_order ?? 0));
-      if (route.length > 1) L.polyline(route.map((pin) => [pin.lat, pin.lng] as [number, number]), { color: "#1e3a4c", weight: 3, dashArray: "6 8" }).addTo(instance);
-      for (const pin of data.pins) {
-        const marker = L.circleMarker([pin.lat, pin.lng], { radius: 10, color: pin.color || "#1e3a4c", fillColor: pin.color || "#3d7ea6", fillOpacity: 0.9 }).addTo(instance);
-        marker.bindPopup(pin.label);
-        marker.on("click", () => setSelected(pin));
-      }
-      map = instance;
-    });
-    return () => {
-      cancelled = true;
-      map?.remove();
-    };
-  }, [data]);
+  const route = (data?.pins ?? []).filter((pin) => pin.route_order).sort((a, b) => (a.route_order ?? 0) - (b.route_order ?? 0));
+  const open = selected ?? data?.pins[0] ?? null;
 
   return (
     <Shell>
       <main className="page stack">
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
         {error ? <p className="notice error">{error}</p> : null}
-        <p className="kicker">shared map</p>
-        <h1>{data?.groupName ?? "Opening the map…"}</h1>
-        {data?.destination ? <p className="lede">{data.destination.name}</p> : null}
-        <div className={`map ${data?.style ?? "paper"}`} ref={mapNode} />
-        {selected ? (
-          <article className="spread">
-            <h2>{selected.label}</h2>
-            <p>{selected.note}</p>
-            {selected.photo_id ? <img className="photo" src={photoUrl(selected.photo_id)!} alt="" /> : null}
-          </article>
-        ) : data?.pins[0] ? (
-          <article className="spread">
-            <h2>{data.pins[0].label}</h2>
-            <p>{data.pins[0].note}</p>
-            {data.pins[0].photo_id ? <img className="photo" src={photoUrl(data.pins[0].photo_id)!} alt="" /> : null}
+        <section className="map-stage journal-map">
+          <div className="map-mast">
+            <p className="kicker">shared map</p>
+            <h1 className="hand">{data?.groupName ?? "Opening the map…"}</h1>
+            {data?.destination ? <p className="hand">{data.destination.name} · pins, photographs, notes, and the route stay on this page</p> : null}
+          </div>
+          <span className="stamp map-stamp">{route.length ? `${route.length} stops` : "shared"}</span>
+          <span className="tape-bit" style={{ top: 8, left: 36 }} />
+          <span className="tape-bit tape-alt" style={{ top: 18, right: 120 }} />
+          <div className="map-compass" aria-hidden="true">
+            <svg viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="28" fill="#fffdf7" stroke="#1e3a4c" strokeWidth="2" />
+              <path d="M40 16l7 24-7 24-7-24z" fill="#c45c4a" />
+              <path d="M16 40l24-7 24 7-24 7z" fill="#3d7ea6" />
+            </svg>
+          </div>
+          <div className="map-frame atlas-frame">
+            <span className="atlas-fold" aria-hidden="true" />
+            <span className="tape-bit map-tape-a" />
+            <span className="tape-bit tape-alt map-tape-b" />
+            <p className="ticket map-route-ticket">{route.length ? `${route.length} stops kept on this map` : "shared map"}</p>
+            {data ? <TripMap pins={data.pins} destination={data.destination} style={data.style || "paper"} onSelect={(pin) => setSelected(data.pins.find((item) => item.id === pin.id) ?? null)} /> : <div className="map paper" />}
+          </div>
+          {route.length > 1 ? (
+            <p className="route-strip map-legend">
+              {route.map((pin, index) => (
+                <span key={pin.id}>
+                  {index ? "→ " : ""}
+                  {pin.route_order}. {pin.label}
+                  {pin.note ? <em> · {pin.note}</em> : null}
+                </span>
+              ))}
+            </p>
+          ) : null}
+        </section>
+        <section className="pin-collage">
+          {(data?.pins ?? []).map((pin) => (
+            <button className="pin-card" key={pin.id} onClick={() => setSelected(pin)}>
+              <span className="tape-bit" style={{ top: -6, left: 22 }} />
+              <span className="stamp">{pin.route_order ? `stop ${pin.route_order}` : "pin"}</span>
+              {pin.photo_id ? <img src={photoUrl(pin.photo_id)!} alt="" /> : <div className="photo" />}
+              <h3>{pin.label}</h3>
+              <p className="hand">{pin.note || "No note yet."}</p>
+            </button>
+          ))}
+        </section>
+        {open ? (
+          <article className="spread map-open">
+            <span className="tape-bit" style={{ top: -8, left: 28 }} />
+            <h2>{open.label}</h2>
+            <p className="hand">{open.note}</p>
+            {open.photo_id ? <img className="photo tall-photo" src={photoUrl(open.photo_id)!} alt="" /> : null}
           </article>
         ) : null}
       </main>

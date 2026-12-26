@@ -1,9 +1,10 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { GroupNav } from "@/components/GroupNav";
 import { Shell } from "@/components/Shell";
+import { TripMap } from "@/components/TripMap";
 import { api, photoUrl, uploadPhoto } from "@/lib/client";
 
 type Pin = {
@@ -33,7 +34,6 @@ const COLORS = ["#1e3a4c", "#3d7ea6", "#c45c4a", "#2f6f62", "#c4a882"];
 
 export default function MapPage() {
   const { id } = useParams<{ id: string }>();
-  const mapNode = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<MapData | null>(null);
   const [label, setLabel] = useState("Meet here");
   const [note, setNote] = useState("");
@@ -47,53 +47,79 @@ export default function MapPage() {
   }
   useEffect(() => { load().catch(() => undefined); }, [id]);
 
-  useEffect(() => {
-    if (!data || !mapNode.current) return;
-    let cancelled = false;
-    let map: { remove: () => void } | null = null;
-    import("leaflet").then((leaflet) => {
-      if (cancelled || !mapNode.current) return;
-      const L = leaflet.default;
-      const center: [number, number] = data.destination ? [data.destination.lat, data.destination.lng] : [20, 0];
-      const instance = L.map(mapNode.current).setView(center, data.destination ? 11 : 2);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(instance);
-      if (data.destination) L.marker(center).addTo(instance).bindPopup(data.destination.name);
-      const route = data.pins.filter((pin) => pin.route_order).sort((a, b) => (a.route_order ?? 0) - (b.route_order ?? 0));
-      if (route.length > 1) L.polyline(route.map((pin) => [pin.lat, pin.lng] as [number, number]), { color: "#1e3a4c", weight: 3, dashArray: "6 8" }).addTo(instance);
-      for (const pin of data.pins) {
-        const marker = L.circleMarker([pin.lat, pin.lng], { radius: 10, color: pin.color || "#1e3a4c", fillColor: pin.color || "#3d7ea6", fillOpacity: 0.9 }).addTo(instance);
-        marker.bindPopup(`<strong>${pin.label}</strong><br/>${pin.note || ""}`);
-        marker.on("click", () => setSelected(pin));
-      }
-      for (const person of data.locations) L.circleMarker([person.lat, person.lng], { radius: 8, color: "#245a78" }).addTo(instance).bindPopup(person.display_name);
-      instance.on("click", async (event: { latlng: { lat: number; lng: number } }) => {
-        await api(`/api/groups/${id}/map`, { method: "POST", body: JSON.stringify({ lat: event.latlng.lat, lng: event.latlng.lng, label, note, color, icon, kind: "place" }) });
-        instance.remove();
-        await load();
-      });
-      map = instance;
-    });
-    return () => {
-      cancelled = true;
-      map?.remove();
-    };
-  }, [data, id, label, note, color, icon]);
-
   const shareUrl = data?.shareToken ? `${typeof window !== "undefined" ? window.location.origin : ""}/share/${data.shareToken}` : "";
+  const route = (data?.pins ?? []).filter((pin) => pin.route_order).sort((a, b) => (a.route_order ?? 0) - (b.route_order ?? 0));
 
   return (
     <Shell>
       <main className="page stack">
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
         <GroupNav id={id} />
-        <p className="kicker">folded map</p>
-        <h1>Places on this trip</h1>
-        <p className="lede">Click the map to drop a pin. Open a pin to add a note or photo. Connect a route when the days have an order.</p>
-        <div className="spread stack">
+        <section className="map-stage journal-map">
+          <div className="map-mast">
+            <p className="kicker">folded map</p>
+            <h1 className="hand">Places on this trip</h1>
+            <p className="hand">Pins, notes, photographs, and the route stay on this page. Click the paper to drop another stop.</p>
+          </div>
+          <span className="stamp map-stamp">{data?.destination?.name ?? "this trip"}</span>
+          <span className="tape-bit" style={{ top: 8, left: 36 }} />
+          <span className="tape-bit tape-alt" style={{ top: 18, right: 120 }} />
+          <div className="map-compass" aria-hidden="true">
+            <svg viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="28" fill="#fffdf7" stroke="#1e3a4c" strokeWidth="2" />
+              <path d="M40 16l7 24-7 24-7-24z" fill="#c45c4a" />
+              <path d="M16 40l24-7 24 7-24 7z" fill="#3d7ea6" />
+              <text x="40" y="14" textAnchor="middle" fontSize="8" fill="#1e3a4c">N</text>
+            </svg>
+          </div>
+          <div className="map-frame atlas-frame">
+            <span className="atlas-fold" aria-hidden="true" />
+            <span className="tape-bit map-tape-a" />
+            <span className="tape-bit tape-alt map-tape-b" />
+            <p className="ticket map-route-ticket">{route.length ? `${route.length} stops on the coast road` : "drop the first pin"}</p>
+            {data ? (
+              <TripMap
+                pins={data.pins}
+                destination={data.destination}
+                locations={data.locations}
+                style={data.style}
+                onSelect={(pin) => setSelected(data.pins.find((item) => item.id === pin.id) ?? null)}
+                onDrop={async (lat, lng) => {
+                  await api(`/api/groups/${id}/map`, { method: "POST", body: JSON.stringify({ lat, lng, label, note, color, icon, kind: "place" }) });
+                  await load();
+                }}
+              />
+            ) : <div className="map paper" />}
+          </div>
+          {route.length > 1 ? (
+            <p className="route-strip map-legend">
+              {route.map((pin, index) => (
+                <span key={pin.id}>
+                  {index ? "→ " : ""}
+                  {pin.route_order}. {pin.label}
+                  {pin.note ? <em> · {pin.note}</em> : null}
+                </span>
+              ))}
+            </p>
+          ) : <p className="hand" style={{ marginTop: 12 }}>Connect the pins to draw the route across the map.</p>}
+        </section>
+        <section className="pin-collage">
+          {(data?.pins ?? []).map((pin) => (
+            <button className="pin-card" key={pin.id} onClick={() => setSelected(pin)}>
+              <span className="tape-bit" style={{ top: -6, left: 22 }} />
+              <span className="stamp">{pin.route_order ? `stop ${pin.route_order}` : pin.icon}</span>
+              {pin.photo_id ? <img src={photoUrl(pin.photo_id)!} alt="" /> : <div className="photo" />}
+              <h3>{pin.label}</h3>
+              <p className="hand">{pin.note || "No note yet."}</p>
+            </button>
+          ))}
+        </section>
+        <section className="paper-note stack map-tools">
+          <p className="kicker">drop the next pin</p>
           <div className="row">
-            <input className="plain" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Pin label" />
-            <input className="plain" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the next pin" />
-            <select className="plain" value={icon} onChange={(e) => setIcon(e.target.value)}>
+            <input className="plain" style={{ maxWidth: 180 }} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Pin label" />
+            <input className="plain" style={{ maxWidth: 240 }} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the next pin" />
+            <select className="plain" style={{ maxWidth: 120 }} value={icon} onChange={(e) => setIcon(e.target.value)}>
               <option value="pin">Pin</option>
               <option value="star">Star</option>
               <option value="food">Food</option>
@@ -108,16 +134,15 @@ export default function MapPage() {
                 await load();
               }}>{style}</button>
             ))}
-            <button className="btn secondary" onClick={() => {
+            <button className="send-hand" onClick={() => {
               navigator.geolocation.getCurrentPosition(async (position) => {
                 await api(`/api/groups/${id}/map`, { method: "POST", body: JSON.stringify({ action: "share", lat: position.coords.latitude, lng: position.coords.longitude }) });
                 await load();
               });
             }}>Share my location</button>
-            <button className="btn ghost" onClick={async () => { await api(`/api/groups/${id}/map`, { method: "POST", body: JSON.stringify({ action: "share", sharing: false }) }); await load(); }}>Stop sharing</button>
+            <button className="send-hand" onClick={async () => { await api(`/api/groups/${id}/map`, { method: "POST", body: JSON.stringify({ action: "share", sharing: false }) }); await load(); }}>stop sharing</button>
           </div>
-          <div className={`map ${data?.style ?? "paper"}`} ref={mapNode} />
-        </div>
+        </section>
         {data?.places.length ? (
           <section className="paper-note">
             <h2>Trip places</h2>
@@ -131,16 +156,6 @@ export default function MapPage() {
             </div>
           </section>
         ) : null}
-        <section className="stack">
-          {data?.pins.map((pin) => (
-            <article className="paper-note" key={pin.id}>
-              <div className="row" style={{ justifyContent: "space-between" }}>
-                <button className="btn ghost" onClick={() => setSelected(pin)}>{pin.route_order ? `${pin.route_order}. ` : ""}{pin.label}</button>
-                <button className="btn ghost" onClick={async () => { await api(`/api/groups/${id}/map`, { method: "POST", body: JSON.stringify({ action: "delete", pinId: pin.id }) }); await load(); }}>Remove</button>
-              </div>
-            </article>
-          ))}
-        </section>
         {selected ? (
           <section className="spread stack">
             <h2>{selected.label}</h2>
@@ -153,16 +168,19 @@ export default function MapPage() {
               const photo = await uploadPhoto(file, id);
               setSelected({ ...selected, photo_id: photo.id });
             }} />
-            <button className="btn" onClick={async () => {
-              await api(`/api/groups/${id}/map`, { method: "POST", body: JSON.stringify({ action: "update", pinId: selected.id, label: selected.label, note: selected.note, photoId: selected.photo_id, color: selected.color, icon: selected.icon }) });
-              setSelected(null);
-              await load();
-            }}>Save pin</button>
+            <div className="row">
+              <button className="keep-stamp" onClick={async () => {
+                await api(`/api/groups/${id}/map`, { method: "POST", body: JSON.stringify({ action: "update", pinId: selected.id, label: selected.label, note: selected.note, photoId: selected.photo_id, color: selected.color, icon: selected.icon }) });
+                setSelected(null);
+                await load();
+              }}>Save pin</button>
+              <button className="send-hand" onClick={async () => { await api(`/api/groups/${id}/map`, { method: "POST", body: JSON.stringify({ action: "delete", pinId: selected.id }) }); setSelected(null); await load(); }}>lift this pin</button>
+            </div>
           </section>
         ) : null}
         <section className="spread stack">
           <h2>Route and sharing</h2>
-          <button className="btn secondary" onClick={async () => {
+          <button className="send-hand" onClick={async () => {
             await api(`/api/groups/${id}/map`, { method: "POST", body: JSON.stringify({ action: "route", pinIds: data?.pins.map((pin) => pin.id) ?? [] }) });
             await load();
           }}>Connect pins in this order</button>
@@ -173,7 +191,7 @@ export default function MapPage() {
           {data?.privacy === "link" && shareUrl ? (
             <div className="row">
               <input className="plain" readOnly value={shareUrl} />
-              <button className="btn" onClick={async () => { await navigator.clipboard.writeText(shareUrl); setCopied("Link copied"); }}>Copy link</button>
+              <button className="keep-stamp" onClick={async () => { await navigator.clipboard.writeText(shareUrl); setCopied("Link copied"); }}>copy link</button>
               {copied ? <span className="hand">{copied}</span> : null}
             </div>
           ) : <p className="muted">Turn on link sharing to copy a map that keeps pins, photos, and notes.</p>}
