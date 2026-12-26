@@ -9,18 +9,18 @@ export default function DestinationPage() {
   const params = useParams<{ id: string }>();
   const destination = destinationById(params.id);
   if (!destination) {
-    return <Shell><main className="page"><h1>That place is not in the book.</h1></main></Shell>;
+    return <Shell><main className="page dest-journal"><h1>That place is not in the book.</h1></main></Shell>;
   }
   const nearby = DESTINATIONS.filter((item) => item.id !== destination.id).slice(0, 2);
   return (
     <Shell>
-      <main className="page">
+      <main className="page dest-journal">
         <article className="open-book">
-          <section className="book-page">
-            <span className="tape-bit" style={{ top: 12, left: 24 }} />
-            <span className="tape-bit tape-alt" style={{ top: 28, right: 40 }} />
+          <section className="book-page dest-panel">
+            <span className="tape-bit dest-tape" style={{ top: 12, left: 28 }} />
+            <span className="stamp dest-stamp">{destination.country}</span>
             <p className="kicker">{destination.country}</p>
-            <h1 className="hand spread-title">{destination.name}</h1>
+            <h1 className="dest-name">{destination.name}</h1>
             <p className="lede editorial">{destination.overview}</p>
             <div className="spread-collage dest-collage">
               <figure className="print-scrap main torn-print">
@@ -33,14 +33,15 @@ export default function DestinationPage() {
               <span className="stamp home-stamp">{destination.country}</span>
               <span className="round-sticker home-round">look</span>
               <p className="ticket home-ticket">{destination.budget}</p>
-              <p className="hand sticky-scrap spread-sticky">tape this page in</p>
+              <p className="hand sticky-scrap spread-sticky">keep this page</p>
             </div>
             <p className="hand">{destination.categories.join(" · ")}</p>
             <p className="hand sticky-scrap">{destination.facts[0]}</p>
+            {nearby.length ? <p className="hand nearby-line">Also nearby in the book: {nearby.map((item) => item.name).join(" · ")}</p> : null}
           </section>
-          <section className="book-page right lined-page">
+          <section className="book-page right lined-page dest-panel">
             <p className="kicker">travel notes</p>
-            <p className="hand" style={{ fontSize: "1.55rem" }}>{destination.travel}</p>
+            <p className="hand" style={{ fontSize: "1.35rem" }}>{destination.travel}</p>
             <div className="note-grid">
               <article className="paper-note sticky-a"><h2>Attractions</h2>{destination.attractions.map((item) => <p className="hand" key={item}>{item}</p>)}</article>
               <article className="paper-note sticky-b"><h2>Food</h2>{destination.food.map((item) => <p className="hand" key={item}>{item}</p>)}</article>

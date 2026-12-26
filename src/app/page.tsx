@@ -22,7 +22,7 @@ export default function HomePage() {
           <article className="book-page">
             <span className="tape-bit" style={{ top: 14, left: 28 }} />
             <p className="kicker">a shared travel journal</p>
-            <h1 className="hand spread-title">Keep the trip in paper, tape, and tide.</h1>
+            <h1 className="spread-title">Keep the trip in paper, tape, and tide.</h1>
             <p className="lede editorial">
               Votes, budgets, maps, and the pages after. Globe is a scrapbook your group actually wants to open.
             </p>

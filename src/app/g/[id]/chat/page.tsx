@@ -65,7 +65,7 @@ export default function ChatPage() {
         <p className="kicker">postcards back and forth</p>
         <h1>Group channel</h1>
         {pinned.length ? <div className="notice">Pinned: {pinned.map((message) => message.body || message.kind).join(" · ")}</div> : null}
-        <section className="chat">
+        <section className="chat chat-journal">
           {messages.map((message) => {
             const reply = messages.find((item) => item.id === message.reply_to);
             const destination = message.payload?.destinationId ? DESTINATIONS.find((item) => item.id === message.payload.destinationId) : null;
@@ -77,7 +77,7 @@ export default function ChatPage() {
                   <span className="muted">{new Date(message.created_at).toLocaleTimeString()}</span>
                 </div>
                 {reply ? <p className="muted">Replying to {reply.body || reply.kind}</p> : null}
-                {message.deleted_at ? <p className="muted">Message deleted</p> : <p>{message.body}{message.edited_at ? " · edited" : ""}</p>}
+                {message.deleted_at ? <p className="muted">Message deleted</p> : <p className="hand chat-hand">{message.body}{message.edited_at ? " · edited" : ""}</p>}
                 {message.payload?.photoId ? <img className="photo" src={photoUrl(message.payload.photoId)!} alt="" /> : null}
                 {destination ? (
                   <div className="card">
@@ -114,7 +114,7 @@ export default function ChatPage() {
         {typing.length ? <p className="muted">{typing.map((person) => person.display_name).join(", ")} typing…</p> : null}
         {replyTo ? <p className="notice">Replying <button className="btn ghost" onClick={() => setReplyTo(null)}>Cancel</button></p> : null}
         <form className="card padded stack" onSubmit={async (event) => { event.preventDefault(); await send(); }}>
-          <textarea value={text} onChange={(e) => { setText(e.target.value); api(`/api/groups/${id}/messages`, { method: "POST", body: JSON.stringify({ action: "typing" }) }).catch(() => undefined); }} placeholder="Write to the group" />
+          <textarea className="hand chat-compose" value={text} onChange={(e) => { setText(e.target.value); api(`/api/groups/${id}/messages`, { method: "POST", body: JSON.stringify({ action: "typing" }) }).catch(() => undefined); }} placeholder="Write to the group" />
           <div className="row">
             <button className="btn">Send</button>
             <label className="btn secondary">Photo<input hidden type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; const photo = await uploadPhoto(file, id); await send({ kind: "photo", body: "Shared a photo", payload: { photoId: photo.id } }); }} /></label>

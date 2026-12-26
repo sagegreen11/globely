@@ -2,11 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { STICKERS, stickerById } from "@/data/stickers";
+import { CLIPPINGS } from "@/data/clippings";
 import { api, photoUrl, uploadPhoto } from "@/lib/client";
+
+export type ScrapKind = "sticker" | "photo" | "caption" | "note" | "tape" | "shape" | "clipping" | "headline" | "ad" | "snippet" | "article" | "fragment" | "label" | "ticket";
 
 export type ScrapObject = {
   id: string;
-  kind: "sticker" | "photo" | "caption" | "note" | "tape" | "shape";
+  kind: ScrapKind;
   x: number;
   y: number;
   w: number;
@@ -63,6 +66,7 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
   const [past, setPast] = useState<ScrapObject[][]>([]);
   const [future, setFuture] = useState<ScrapObject[][]>([]);
   const [status, setStatus] = useState("Loading page…");
+  const [moved, setMoved] = useState(false);
   const [conflict, setConflict] = useState<Page | null>(null);
   const board = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -204,6 +208,8 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
     if (!drag.current) return;
     setPast((stack) => [...stack.slice(-30), objectsRef.current]);
     drag.current = null;
+    setMoved(true);
+    window.setTimeout(() => setMoved(false), 700);
   }
 
   useEffect(() => {
@@ -223,8 +229,8 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
       id: uid(),
       x: 80 + objects.length * 8,
       y: 90 + objects.length * 8,
-      w: partial.kind === "caption" ? 340 : partial.kind === "sticker" ? 280 : 280,
-      h: partial.kind === "caption" ? 100 : partial.kind === "sticker" ? 280 : 280,
+      w: partial.kind === "caption" || partial.kind === "headline" ? 340 : partial.kind === "sticker" ? 280 : 260,
+      h: partial.kind === "caption" || partial.kind === "headline" ? 100 : partial.kind === "sticker" ? 280 : 180,
       rotation: partial.kind === "tape" ? -8 : 0,
       z: (objects.at(-1)?.z ?? 0) + 1,
       ...partial,
@@ -241,7 +247,7 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
     <div className="stack scrap-desk">
       <div className="scrap-mast">
         <p className="kicker">shared page</p>
-        <h1 className="hand scrap-page-title">{page.title || "The page itself"}</h1>
+        <h1 className="scrap-page-title">{page.title || "The page itself"}</h1>
         <span className="stamp scrap-kept">kept</span>
         <span className="hand scrap-status">{status}</span>
       </div>
@@ -255,6 +261,8 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
         <button className="send-hand" onClick={() => add({ kind: "note", text: "remember this", w: 260, h: 170, bg: "#fffdf7" })}>note</button>
         <button className="send-hand" onClick={() => add({ kind: "tape", w: 210, h: 38 })}>tape</button>
         <button className="send-hand" onClick={() => add({ kind: "shape", w: 240, h: 170, frame: "polaroid" })}>frame</button>
+        <button className="send-hand" onClick={() => add({ kind: "clipping", text: "Harbor lights stay on", w: 250, h: 170, bg: "#f4efe4" })}>clipping</button>
+        <button className="send-hand" onClick={() => add({ kind: "headline", text: "Coast road opens at dawn", w: 300, h: 90, bg: "#fffdf7" })}>headline</button>
         <label className="send-hand">photo
           <input hidden type="file" accept="image/*" onChange={async (event) => {
             const file = event.target.files?.[0];
@@ -290,7 +298,7 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
           <button className="btn ghost" onClick={() => commit(objects.map((object) => object.id === selectedObject.id ? { ...object, z: object.z - 1 } : object))}>Send back</button>
         </div>
       ) : null}
-      {selectedObject?.kind === "caption" || selectedObject?.kind === "note" || selectedObject?.kind === "photo" ? (
+      {selectedObject && ["caption", "note", "photo", "clipping", "headline", "ad", "snippet", "article", "fragment", "label", "ticket"].includes(selectedObject.kind) ? (
         <div className="card padded row">
           <input className="plain" value={selectedObject.text ?? ""} onChange={(e) => setObjects(objects.map((object) => object.id === selectedObject.id ? { ...object, text: e.target.value } : object))} />
           <select value={selectedObject.font ?? "hand"} onChange={(e) => commit(objects.map((object) => object.id === selectedObject.id ? { ...object, font: e.target.value } : object))}>
@@ -320,6 +328,29 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
       ) : null}
       <div className="editor-layout">
         <aside className="sticker-shelf stack" style={{ maxHeight: 980, overflow: "auto" }}>
+          <div>
+            <p className="kicker">Paper pieces</p>
+            <div className="clipping-tray">
+              {CLIPPINGS.map((clip) => (
+                <button
+                  key={clip.id}
+                  className={`clip-pick clip-${clip.kind}`}
+                  onClick={() => add({
+                    kind: clip.kind,
+                    text: clip.kind === "headline" ? clip.title : `${clip.title}\n${clip.body}`,
+                    w: clip.kind === "headline" || clip.kind === "label" ? 280 : 240,
+                    h: clip.kind === "headline" ? 88 : clip.kind === "ticket" || clip.kind === "label" ? 92 : 168,
+                    bg: clip.kind === "ad" ? "#f7e7c8" : clip.kind === "fragment" ? "#fff8ea" : "#f4efe4",
+                    font: "hand",
+                    fontSize: clip.kind === "headline" ? 28 : 22,
+                  })}
+                >
+                  <strong>{clip.title}</strong>
+                  <span>{clip.kicker || clip.body}</span>
+                </button>
+              ))}
+            </div>
+          </div>
           {groups.map((group) => (
             <div key={group}>
               <p className="kicker">{group}</p>
@@ -339,7 +370,7 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
           <span className="board-washi-scrap" aria-hidden="true" />
           <div className="board-sizer" style={{ width: 720 * scale, height: 960 * scale, margin: "8px auto 0" }}>
           <div
-            className={`board layered-board ${backgroundClass}`}
+            className={`board layered-board ${backgroundClass}${moved ? " just-moved" : ""}`}
             ref={board}
             style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: 720, height: 960 }}
             onPointerMove={onPointerMove}
@@ -365,7 +396,7 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
               return (
                 <div
                   key={object.id}
-                  className={`obj ${selected === object.id ? "selected" : ""}`}
+                  className={`obj scrap-draggable ${selected === object.id ? "selected" : ""}`}
                   style={{ left: object.x, top: object.y, width: object.w, height: object.h, transform: `rotate(${object.rotation}deg)`, zIndex: object.z }}
                   onPointerDown={(event) => {
                     event.stopPropagation();
@@ -394,6 +425,12 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
                   ) : null}
                   {object.kind === "tape" ? <div style={{ width: "100%", height: "100%", background: "repeating-linear-gradient(90deg, rgba(199,227,232,.92), rgba(199,227,232,.92) 10px, rgba(169,213,232,.75) 10px, rgba(169,213,232,.75) 14px)", boxShadow: "0 2px 4px rgba(73,53,40,.12)" }} /> : null}
                   {object.kind === "shape" ? <div style={{ width: "100%", height: "100%", background: "#fffdf7", padding: 10, boxShadow: "0 10px 18px rgba(73,53,40,.16)", border: "1px solid #e8d6b5" }}><div style={{ width: "100%", height: "100%", background: "#e7f1f4" }} /></div> : null}
+                  {["clipping", "headline", "ad", "snippet", "article", "fragment", "label", "ticket"].includes(object.kind) ? (
+                    <div className={`paper-piece piece-${object.kind}`} style={{ background: object.bg ?? "#f4efe4", color: object.color ?? "#1e3a4c", fontSize: object.fontSize ?? 18 }}>
+                      <span className="piece-kicker">{object.kind}</span>
+                      <p style={{ fontFamily: object.font === "serif" ? "var(--decorative)" : object.font === "sans" ? "var(--sans)" : "var(--hand)", fontWeight: object.bold ? 700 : 400, fontStyle: object.italic ? "italic" : "normal", textAlign: object.align ?? "left" }}>{object.text}</p>
+                    </div>
+                  ) : null}
                   {selected === object.id ? <>
                     <span className="handle" onPointerDown={(event) => { event.stopPropagation(); event.preventDefault(); board.current?.setPointerCapture(event.pointerId); const start = point(event); drag.current = { id: object.id, mode: "resize", ox: start.x, oy: start.y, start: { ...object } }; }} />
                     <span className="rotator" onPointerDown={(event) => { event.stopPropagation(); event.preventDefault(); board.current?.setPointerCapture(event.pointerId); const start = point(event); drag.current = { id: object.id, mode: "rotate", ox: start.x, oy: start.y, start: { ...object } }; }} />

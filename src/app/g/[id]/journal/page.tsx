@@ -45,11 +45,11 @@ export default function JournalPage() {
             <span className="tape-bit" style={{ top: 12, left: 24 }} />
             <span className="stamp home-stamp">today</span>
             <p className="kicker">lined pages</p>
-            <h1 className="hand spread-title">Journal</h1>
+            <h1 className="spread-title">Journal</h1>
             <p className="hand sticky-scrap">write the day before it fades</p>
             <p className="kicker">today’s prompts, if you want them</p>
             <div className="chips">{prompts.map((prompt) => <button type="button" key={prompt} className="stamp-filter" onClick={() => setBody(prompt)}>{prompt}</button>)}</div>
-            <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="A few lines from the day" />
+            <textarea className="hand journal-compose" value={body} onChange={(e) => setBody(e.target.value)} placeholder="A few lines from the day" />
             <input className="plain" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location" />
             <input className="plain" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Photo caption" />
             <input type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (file) setPhotoId((await uploadPhoto(file, id)).id); }} />
