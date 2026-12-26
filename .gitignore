@@ -43,3 +43,13 @@ next-env.d.ts
 # local database
 .pglite/
 
+# Expo mobile app
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/.env
+mobile/.env.*
+!mobile/.env.example
+
+

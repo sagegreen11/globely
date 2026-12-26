@@ -1,0 +1,3 @@
+-- Badge rows are inserted by the schema migration.
+-- Do not seed real user accounts or credentials here.
+-- After a Supabase project exists, create demo users through Auth, then add a trip for those user ids.
