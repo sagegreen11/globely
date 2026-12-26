@@ -21,6 +21,7 @@ export default function RecapPage() {
     <Shell>
       <main className="page stack">
         <GroupNav id={id} />
+        <p className="kicker">after the trip</p>
         <h1>Trip recap</h1>
         {!data ? <p>Gathering the pages…</p> : (
           <>

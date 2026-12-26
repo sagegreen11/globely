@@ -28,24 +28,24 @@ export default function DiscoverPage() {
   return (
     <Shell>
       <main className="page stack">
-        <p className="kicker">destination cards</p>
-        <h1>Places worth pinning</h1>
+        <p className="kicker">pinned places</p>
+        <h1>A spread of coasts and cities</h1>
         <div className="row">
           <input className="plain" style={{ maxWidth: 320 }} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search a city or coast" />
           {filters.map((item) => <button key={item} className={`chip ${filter === item ? "on" : ""}`} onClick={() => setFilter(item)}>{item}</button>)}
         </div>
-        <section className="grid cards">
-          {shown.map((destination) => (
-            <article className="card" key={destination.id}>
+        <section className="masonry">
+          {shown.map((destination, index) => (
+            <article className={`travel-card ${index % 3 === 0 ? "tall" : index % 3 === 1 ? "wide" : "square"}`} key={destination.id}>
+              <span className="tape-bit" style={{ top: -6, left: 18 }} />
+              <span className="stamp">{saved.includes(destination.id) ? "saved" : destination.country}</span>
               <Link href={`/discover/${destination.id}`}>
-                <img className="photo" src={destination.photo} alt={destination.name} />
-                <div className="padded">
-                  <h3>{destination.name}</h3>
-                  <p className="muted">{destination.country} · {destination.budget}</p>
-                  <p>{destination.blurb}</p>
-                </div>
+                <img src={destination.photo} alt={destination.name} />
+                <h3>{destination.name}</h3>
+                <p className="muted">{destination.country} · {destination.budget}</p>
+                <p className="hand">{destination.blurb}</p>
               </Link>
-              <div className="padded row">
+              <div className="row">
                 <button className="btn secondary" onClick={async () => {
                   if (saved.includes(destination.id)) {
                     await api("/api/saved", { method: "DELETE", body: JSON.stringify({ destinationId: destination.id }) });

@@ -22,15 +22,19 @@ export default function ScrapbookIndex() {
       <main className="page stack">
         <GroupNav id={id} />
         <div className="row">
-          <h1>Scrapbook</h1>
+          <div>
+            <p className="kicker">bound pages</p>
+            <h1>Scrapbook</h1>
+          </div>
           <button className="btn" onClick={async () => {
             const created = await api<{ id: string }>(`/api/groups/${id}/scrapbook`, { method: "POST", body: JSON.stringify({ title: "New page", tripDay: pages.length + 1, background: "lined" }) });
             window.location.href = `/g/${id}/scrapbook/${created.id}`;
           }}>New page</button>
         </div>
-        <section className="grid cards">
-          {pages.map((page) => (
-            <article className="card padded" key={page.id}>
+        <section className="masonry">
+          {pages.map((page, index) => (
+            <article className={`travel-card ${index % 2 ? "wide" : "square"}`} key={page.id}>
+              <span className="tape-bit" style={{ top: -8, left: 28 }} />
               <p className="kicker">{page.trip_day ? `Day ${page.trip_day}` : "Undated"} · {page.background}</p>
               <h2>{page.title}</h2>
               <Link className="btn secondary" href={`/g/${id}/scrapbook/${page.id}`}>Open page</Link>

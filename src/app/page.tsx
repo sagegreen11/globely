@@ -11,48 +11,58 @@ export default function HomePage() {
 
   useEffect(() => {
     api<{ groups: { id: string; name: string }[] }>("/api/me")
-      .then((data) => {
-        setGroups(data.groups);
-      })
+      .then((data) => setGroups(data.groups))
       .catch(() => undefined);
   }, []);
 
   return (
     <Shell>
-      <main className="page stack">
-        <section className="hero">
-          <div>
-            <p className="kicker">a coastal trip journal</p>
-            <h1>Plan the days you will still talk about.</h1>
-            <p className="lede">
-              Globe keeps the practical pieces — votes, budgets, the shared map — inside a scrapbook your group actually wants to open.
-            </p>
-            <div className="row">
-              <Link className="btn" href="/groups/new">Start a group</Link>
-              <Link className="btn secondary" href="/discover">Browse places</Link>
+      <main className="page">
+        <section className="spread">
+          <div className="hero">
+            <div>
+              <p className="kicker">a shared travel journal</p>
+              <h1>Keep the trip in paper, tape, and tide.</h1>
+              <p className="lede editorial">
+                Votes, budgets, maps, and the pages after. Globe is a scrapbook your group actually wants to open.
+              </p>
+              <div className="row" style={{ marginTop: 18 }}>
+                <Link className="btn" href="/groups/new">Start a trip</Link>
+                <Link className="btn secondary" href="/discover">Browse places</Link>
+              </div>
+              <p className="hand" style={{ marginTop: 16 }}>signed in with the app — no extra password</p>
             </div>
-            <p className="muted">Your account comes from the app sign-in, so there is no separate Globe password.</p>
+            <div className="collage">
+              <figure className="polaroid">
+                <img src={DESTINATIONS[0].photo} alt="Amalfi Coast" />
+                <figcaption>save the afternoon light</figcaption>
+              </figure>
+              <figure className="polaroid">
+                <img src={DESTINATIONS[2].photo} alt="Kyoto" />
+                <figcaption>temple morning</figcaption>
+              </figure>
+              <figure className="polaroid">
+                <img src={DESTINATIONS[8].photo} alt="Santorini" />
+                <figcaption>white walls, blue water</figcaption>
+              </figure>
+            </div>
           </div>
-          <figure className="polaroid">
-            <img src={DESTINATIONS[0].photo} alt="Amalfi Coast" />
-            <figcaption>save the afternoon light</figcaption>
-          </figure>
         </section>
-        <section className="grid cards">
-          {groups.map((group) => (
-            <Link className="card padded" key={group.id} href={`/g/${group.id}`}>
-              <p className="kicker">your group</p>
+        <section className="masonry" style={{ marginTop: 28 }}>
+          {groups.map((group, index) => (
+            <Link className={`travel-card ${index % 2 ? "wide" : "square"}`} key={group.id} href={`/g/${group.id}`}>
+              <span className="tape-bit" style={{ top: -8, left: 24 }} />
+              <p className="kicker">open trip</p>
               <h2>{group.name}</h2>
-              <p className="muted">Open the trip homepage</p>
+              <p className="muted">Continue the journal</p>
             </Link>
           ))}
-          {DESTINATIONS.slice(1, 4).map((destination) => (
-            <Link className="card" key={destination.id} href={`/discover/${destination.id}`}>
-              <img className="photo" src={destination.photo} alt={destination.name} />
-              <div className="padded">
-                <h3>{destination.name}</h3>
-                <p className="muted">{destination.country}</p>
-              </div>
+          {DESTINATIONS.slice(0, 6).map((destination, index) => (
+            <Link className={`travel-card ${index % 3 === 0 ? "tall" : index % 3 === 1 ? "wide" : "square"}`} key={destination.id} href={`/discover/${destination.id}`}>
+              <span className="stamp">{destination.country}</span>
+              <img src={destination.photo} alt={destination.name} />
+              <h3>{destination.name}</h3>
+              <p className="hand">{destination.blurb}</p>
             </Link>
           ))}
         </section>

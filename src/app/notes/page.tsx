@@ -15,7 +15,7 @@ export default function NotesPage() {
   return (
     <Shell>
       <main className="page stack">
-        <p className="kicker">notifications</p>
+        <p className="kicker">loose notes</p>
         <h1>What the group left for you</h1>
         {notes.length === 0 ? <p className="notice">Nothing new. When someone votes, writes, or joins, it lands here.</p> : null}
         {notes.map((note) => (

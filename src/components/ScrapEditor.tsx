@@ -179,6 +179,24 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
     }));
   }
 
+  function endDrag() {
+    if (!drag.current) return;
+    setPast((stack) => [...stack.slice(-30), objectsRef.current]);
+    drag.current = null;
+  }
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.key === "Delete" || event.key === "Backspace") && selected && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement)) {
+        event.preventDefault();
+        commit(objectsRef.current.filter((object) => object.id !== selected));
+        setSelected(null);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected]);
+
   function add(partial: Partial<ScrapObject> & { kind: ScrapObject["kind"] }) {
     const next: ScrapObject = {
       id: uid(),
@@ -292,8 +310,17 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
             className={`board ${backgroundClass}`}
             ref={board}
             onPointerMove={onPointerMove}
-            onPointerUp={() => { if (drag.current) { setPast((stack) => [...stack, objectsRef.current]); drag.current = null; } }}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
             onPointerDown={() => setSelected(null)}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={async (event) => {
+              event.preventDefault();
+              const file = event.dataTransfer.files?.[0];
+              if (!file || !file.type.startsWith("image/")) return;
+              const photo = await uploadPhoto(file, groupId);
+              add({ kind: "photo", photoId: photo.id, frame: "polaroid", w: 180, h: 210, text: "" });
+            }}
           >
             {[...objects].sort((a, b) => a.z - b.z).map((object) => {
               const sticker = object.stickerId ? stickerById(object.stickerId) : null;
@@ -304,9 +331,11 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
                   style={{ left: object.x, top: object.y, width: object.w, height: object.h, transform: `rotate(${object.rotation}deg)`, zIndex: object.z }}
                   onPointerDown={(event) => {
                     event.stopPropagation();
+                    event.preventDefault();
+                    board.current?.setPointerCapture(event.pointerId);
                     setSelected(object.id);
                     const start = point(event);
-                    drag.current = { id: object.id, mode: "move", ox: start.x, oy: start.y, start: object };
+                    drag.current = { id: object.id, mode: "move", ox: start.x, oy: start.y, start: { ...object } };
                   }}
                 >
                   {object.kind === "sticker" && sticker ? <span dangerouslySetInnerHTML={{ __html: sticker.svg }} /> : null}
@@ -320,15 +349,15 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
                     <div style={{
                       width: "100%", height: "100%", padding: 8, background: object.bg ?? "rgba(255,253,247,0.92)",
                       color: object.color ?? "#493528", fontSize: object.fontSize ?? 24, fontWeight: object.bold ? 700 : 400, fontStyle: object.italic ? "italic" : "normal",
-                      textAlign: object.align ?? "left", fontFamily: object.font === "serif" ? "var(--serif)" : object.font === "sans" ? "var(--sans)" : "var(--hand)",
+                      textAlign: object.align ?? "left", fontFamily: object.font === "serif" ? "var(--display)" : object.font === "sans" ? "var(--sans)" : "var(--hand)",
                       boxShadow: object.kind === "note" ? "0 8px 16px rgba(73,53,40,.12)" : undefined,
                     }}>{object.text}</div>
                   ) : null}
                   {object.kind === "tape" ? <div style={{ width: "100%", height: "100%", background: "repeating-linear-gradient(90deg, rgba(199,227,232,.92), rgba(199,227,232,.92) 10px, rgba(169,213,232,.75) 10px, rgba(169,213,232,.75) 14px)", boxShadow: "0 2px 4px rgba(73,53,40,.12)" }} /> : null}
                   {object.kind === "shape" ? <div style={{ width: "100%", height: "100%", background: "#fffdf7", padding: 10, boxShadow: "0 10px 18px rgba(73,53,40,.16)", border: "1px solid #e8d6b5" }}><div style={{ width: "100%", height: "100%", background: "#e7f1f4" }} /></div> : null}
                   {selected === object.id ? <>
-                    <span className="handle" onPointerDown={(event) => { event.stopPropagation(); const start = point(event); drag.current = { id: object.id, mode: "resize", ox: start.x, oy: start.y, start: object }; }} />
-                    <span className="rotator" onPointerDown={(event) => { event.stopPropagation(); const start = point(event); drag.current = { id: object.id, mode: "rotate", ox: start.x, oy: start.y, start: object }; }} />
+                    <span className="handle" onPointerDown={(event) => { event.stopPropagation(); event.preventDefault(); board.current?.setPointerCapture(event.pointerId); const start = point(event); drag.current = { id: object.id, mode: "resize", ox: start.x, oy: start.y, start: { ...object } }; }} />
+                    <span className="rotator" onPointerDown={(event) => { event.stopPropagation(); event.preventDefault(); board.current?.setPointerCapture(event.pointerId); const start = point(event); drag.current = { id: object.id, mode: "rotate", ox: start.x, oy: start.y, start: { ...object } }; }} />
                   </> : null}
                 </div>
               );

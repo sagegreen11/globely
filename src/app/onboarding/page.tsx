@@ -46,7 +46,7 @@ export default function OnboardingPage() {
         <h1>What kind of trip feels like you?</h1>
         <p className="lede">These answers stay on your profile. You can change them later, and groups use them for suggestions, not rules.</p>
         {error ? <p className="notice error">{error}</p> : null}
-        <section className="card padded stack">
+        <section className="spread stack">
           <h2>Vacation type</h2>
           <div className="chips">{lists.vacationTypes.map((item) => <button key={item} className={`chip ${vacationTypes.includes(item) ? "on" : ""}`} onClick={() => toggle(vacationTypes, item, setVacationTypes)}>{item}</button>)}</div>
           <h2>Environment</h2>

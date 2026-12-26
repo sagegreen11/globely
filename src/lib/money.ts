@@ -1,11 +1,18 @@
 export const CATEGORIES = [
+  "flights",
   "accommodation",
+  "food",
   "transportation",
-  "food and dining",
-  "activities and entertainment",
+  "activities",
   "shopping",
   "other",
 ] as const;
+
+export function normalizeCategory(value: string): string {
+  if (value === "food and dining") return "food";
+  if (value === "activities and entertainment") return "activities";
+  return CATEGORIES.includes(value as (typeof CATEGORIES)[number]) ? value : "other";
+}
 
 export function money(value: unknown): number {
   const n = Number(value);

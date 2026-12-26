@@ -31,6 +31,16 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     await sql("delete from itinerary_items where id = $1 and group_id = $2", [body.id, id]);
     return json({ ok: true });
   }
+  if (body.action === "edit" && body.id) {
+    const title = body.title?.trim() ?? "";
+    if (!title) return json({ error: "Name the activity." }, 400);
+    await sql(
+      `update itinerary_items set title = $3, day = $4, start_time = $5, location = $6, notes = $7
+       where id = $1 and group_id = $2`,
+      [body.id, id, title, body.day || null, body.startTime ?? "", body.location ?? "", body.notes ?? ""],
+    );
+    return json({ ok: true });
+  }
   const title = body.title?.trim() ?? "";
   if (!title) return json({ error: "Name the activity." }, 400);
   const itemId = newId();

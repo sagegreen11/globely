@@ -33,8 +33,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav className="nav">
           <Link className={pathname === "/" ? "active" : ""} href="/">Home</Link>
-          <Link className={pathname.startsWith("/discover") ? "active" : ""} href="/discover">Discover</Link>
-          <Link className={pathname.startsWith("/groups") ? "active" : ""} href="/groups">Groups</Link>
+          <Link className={pathname.startsWith("/discover") ? "active" : ""} href="/discover">Places</Link>
+          <Link className={pathname.startsWith("/groups") ? "active" : ""} href="/groups">Trips</Link>
           <Link className={pathname === "/notes" ? "active" : ""} href="/notes">
             Notes{me?.unread ? ` (${me.unread})` : ""}
           </Link>
@@ -47,8 +47,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {children}
       <nav className="bottom">
         <Link href="/">Home</Link>
-        <Link href="/discover">Discover</Link>
-        <Link href="/groups">Groups</Link>
+        <Link href="/discover">Places</Link>
+        <Link href="/groups">Trips</Link>
         <Link href="/profile">You</Link>
       </nav>
     </div>

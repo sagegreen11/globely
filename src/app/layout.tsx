@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
-import { Fraunces, Nunito_Sans, Caveat } from "next/font/google";
+import { Cormorant_Garamond, Instrument_Serif, Karla, Caveat } from "next/font/google";
 import "./globals.css";
 
-const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif" });
-const sans = Nunito_Sans({ subsets: ["latin"], variable: "--font-sans" });
+const display = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display" });
+const editorial = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-editorial" });
+const sans = Karla({ subsets: ["latin"], variable: "--font-sans" });
 const hand = Caveat({ subsets: ["latin"], variable: "--font-hand" });
 
 export const metadata: Metadata = {
   title: "Globe",
-  description: "Plan the trip together, then keep the pages.",
+  description: "A shared travel journal for the trip and the pages after it.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${serif.variable} ${sans.variable} ${hand.variable}`}>{children}</body>
+      <body className={`${display.variable} ${editorial.variable} ${sans.variable} ${hand.variable}`}>{children}</body>
     </html>
   );
 }

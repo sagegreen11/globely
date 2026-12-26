@@ -44,7 +44,7 @@ export default function ProfilePage() {
       <main className="page stack">
         <p className="kicker">your page</p>
         <h1>{profile.display_name}</h1>
-        <section className="card padded stack">
+        <section className="spread stack">
           {photoUrl(profile.photo_id) ? <img className="avatar" style={{ width: 88, height: 88 }} src={photoUrl(profile.photo_id)!} alt="" /> : <div className="avatar" style={{ width: 88, height: 88 }}>{profile.display_name.slice(0, 1)}</div>}
           <label className="btn secondary">
             Upload photo

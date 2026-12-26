@@ -62,6 +62,7 @@ export default function ChatPage() {
     <Shell>
       <main className="page stack">
         <GroupNav id={id} />
+        <p className="kicker">postcards back and forth</p>
         <h1>Group channel</h1>
         {pinned.length ? <div className="notice">Pinned: {pinned.map((message) => message.body || message.kind).join(" · ")}</div> : null}
         <section className="chat">

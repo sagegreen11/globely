@@ -20,11 +20,11 @@ export default function GroupsPage() {
         <div className="row">
           <div>
             <p className="kicker">your people</p>
-            <h1>Trip groups</h1>
+            <h1>Trips in progress</h1>
           </div>
           <Link className="btn" href="/groups/new">Create a group</Link>
         </div>
-        <form className="card padded row" onSubmit={async (event) => {
+        <form className="spread row" onSubmit={async (event) => {
           event.preventDefault();
           try {
             const joined = await api<{ id: string }>("/api/join", { method: "POST", body: JSON.stringify({ code }) });
@@ -39,7 +39,7 @@ export default function GroupsPage() {
         </form>
         <section className="grid cards">
           {groups.map((group) => (
-            <Link className="card padded" key={group.id} href={`/g/${group.id}`}>
+            <Link className="travel-card" key={group.id} href={`/g/${group.id}`}>
               <h2>{group.name}</h2>
               <p>{group.description || "No description yet."}</p>
               <p className="muted">{group.member_count} members · code {group.invite_code}</p>

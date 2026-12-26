@@ -42,9 +42,10 @@ export default function TogetherPage() {
             <p className="muted">Suggestions, not restrictions.</p>
             <section className="grid cards">
               {report.suggestedDestinations.map((destination) => (
-                <Link className="card" key={destination.id} href={`/discover/${destination.id}`}>
-                  <img className="photo" src={destination.photo} alt="" />
-                  <div className="padded"><h3>{destination.name}</h3><p className="muted">{destination.country}</p></div>
+                <Link className="travel-card square" key={destination.id} href={`/discover/${destination.id}`}>
+                  <img src={destination.photo} alt="" />
+                  <h3>{destination.name}</h3>
+                  <p className="muted">{destination.country}</p>
                 </Link>
               ))}
             </section>

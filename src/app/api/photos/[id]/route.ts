@@ -16,7 +16,13 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       photo.group_id,
       viewer.sub,
     ]);
-    if (!member.length && photo.owner_sub !== viewer.sub) return new Response("Not found", { status: 404 });
+    const shared = await sql(
+      `select 1 from map_pins p
+       join groups g on g.id = p.group_id
+       where p.photo_id = $1 and g.map_privacy = 'link' and g.stage = $2`,
+      [id, viewer.stage],
+    );
+    if (!member.length && photo.owner_sub !== viewer.sub && !shared.length) return new Response("Not found", { status: 404 });
   }
   const body = Buffer.isBuffer(photo.bytes) ? photo.bytes : Buffer.from(photo.bytes as unknown as Uint8Array);
   return new Response(new Uint8Array(body), {

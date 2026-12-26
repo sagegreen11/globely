@@ -12,6 +12,7 @@ const LINKS = [
   ["budget", "Budget"],
   ["scrapbook", "Scrapbook"],
   ["journal", "Journal"],
+  ["gallery", "Gallery"],
   ["map", "Map"],
   ["recap", "Recap"],
 ] as const;

@@ -19,7 +19,7 @@ export default function NewGroupPage() {
       <main className="page stack">
         <p className="kicker">new trip</p>
         <h1>Gather the group</h1>
-        <form className="card padded stack" onSubmit={async (event) => {
+        <form className="spread stack" onSubmit={async (event) => {
           event.preventDefault();
           try {
             const created = await api<{ id: string }>("/api/groups", {

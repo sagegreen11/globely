@@ -60,6 +60,22 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     [viewer.stage, viewer.sub, id],
   );
   const destinationId = typeof group.destination_id === "string" ? group.destination_id : null;
+  const spent = await sql<{ total: string }>(
+    "select coalesce(sum(amount),0)::text as total from expenses where group_id = $1",
+    [id],
+  );
+  const packing = await sql<{ packed: string; total: string }>(
+    "select count(*) filter (where packed)::text as packed, count(*)::text as total from packing_items where group_id = $1",
+    [id],
+  );
+  const stamps = await sql<{ stamped: string; total: string }>(
+    "select count(*) filter (where stamped)::text as stamped, count(*)::text as total from trip_stamps where group_id = $1",
+    [id],
+  );
+  const categories = await sql<{ category: string; total: string }>(
+    "select category, coalesce(sum(amount),0)::text as total from expenses where group_id = $1 group by category",
+    [id],
+  );
   return json({
     group,
     role,
@@ -71,6 +87,10 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     scrapbook: pages[0] ?? null,
     notifications,
     destination: destinationId ? destinationById(destinationId) ?? null : null,
+    spent: Number(spent[0]?.total ?? 0),
+    packing: { packed: Number(packing[0]?.packed ?? 0), total: Number(packing[0]?.total ?? 0) },
+    stamps: { stamped: Number(stamps[0]?.stamped ?? 0), total: Number(stamps[0]?.total ?? 0) },
+    categories: categories.map((row) => ({ category: row.category, total: Number(row.total) })),
     compatibility: compatibilityReport(
       members.map((member) => ({ name: member.display_name, preferences: member.preferences ?? {} })),
     ),

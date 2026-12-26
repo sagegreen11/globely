@@ -44,8 +44,9 @@ export default function VotePage() {
     <Shell>
       <main className="page stack">
         <GroupNav id={id} />
+        <p className="kicker">choose a coast</p>
         <h1>Destination voting</h1>
-        <form className="card padded stack" onSubmit={async (event) => {
+        <form className="spread stack" onSubmit={async (event) => {
           event.preventDefault();
           await api(`/api/groups/${id}/polls`, { method: "POST", body: JSON.stringify({ title, destinationIds: picked, deadline: deadline || null, anonymous }) });
           await load();
