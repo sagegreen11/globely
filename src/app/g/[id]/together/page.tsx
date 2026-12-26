@@ -25,8 +25,10 @@ export default function TogetherPage() {
   }, [id]);
   return (
     <Shell>
-      <main className="page stack">
+      <main className="page stack trip-leaf">
         <GroupNav id={id} />
+        <section className="trip-panel">
+        <span className="tape-bit tape-secure" style={{ top: 14, left: 28 }} />
         <p className="kicker">compatibility</p>
         <h1>How this group travels</h1>
         {!report ? <p>Reading preferences…</p> : (
@@ -52,6 +54,7 @@ export default function TogetherPage() {
             <article className="card padded"><h2>Suggested experiences</h2>{report.suggestedExperiences.map((item) => <p key={item}>{item}</p>)}</article>
           </>
         )}
+        </section>
       </main>
     </Shell>
   );

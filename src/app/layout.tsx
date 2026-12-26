@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { Bagel_Fat_One, Gloria_Hallelujah, Mali, Modak, Quicksand } from "next/font/google";
+import { Caveat, Fraunces, Outfit } from "next/font/google";
 import "./globals.css";
 import "./redesign.css";
+import "./coastal.css";
 
-const display = Modak({ subsets: ["latin"], weight: "400", variable: "--font-display" });
-const decorative = Bagel_Fat_One({ subsets: ["latin"], weight: "400", variable: "--font-decorative" });
-const hand = Gloria_Hallelujah({ subsets: ["latin"], weight: "400", variable: "--font-hand" });
-const note = Mali({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-note" });
-const sans = Quicksand({ subsets: ["latin"], variable: "--font-sans" });
+const display = Fraunces({ subsets: ["latin"], variable: "--font-display" });
+const sans = Outfit({ subsets: ["latin"], variable: "--font-sans" });
+const hand = Caveat({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-hand" });
 
 export const metadata: Metadata = {
   title: "Globe",
@@ -16,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${decorative.variable} ${hand.variable} ${note.variable} ${sans.variable}`} style={{ ["--font-editorial" as string]: "var(--font-decorative)" }}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${hand.variable}`}>
       <body>{children}</body>
     </html>
   );

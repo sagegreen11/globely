@@ -52,14 +52,14 @@ export default function MapPage() {
 
   return (
     <Shell>
-      <main className="page stack">
+      <main className="page stack trip-leaf">
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
         <GroupNav id={id} />
         <section className="map-stage journal-map">
           <div className="map-mast">
-            <p className="kicker">folded map</p>
-            <h1 className="hand">Places on this trip</h1>
-            <p className="hand">Pins, notes, photographs, and the route stay on this page. Click the paper to drop another stop.</p>
+            <p className="kicker">trip map</p>
+            <h1 className="spread-title">Places on this trip</h1>
+            <p>Pins, notes, photographs, and the route stay on this page. Click the map to drop another stop.</p>
           </div>
           <span className="stamp map-stamp">{data?.destination?.name ?? "this trip"}</span>
           <span className="tape-bit" style={{ top: 8, left: 36 }} />
@@ -73,10 +73,8 @@ export default function MapPage() {
             </svg>
           </div>
           <div className="map-frame atlas-frame">
-            <span className="atlas-fold" aria-hidden="true" />
             <span className="tape-bit map-tape-a" />
-            <span className="tape-bit tape-alt map-tape-b" />
-            <p className="ticket map-route-ticket">{route.length ? `${route.length} stops on the coast road` : "drop the first pin"}</p>
+            <p className="annotation map-route-ticket">{route.length ? `${route.length} stops on the coast road` : "drop the first pin"}</p>
             {data ? (
               <TripMap
                 pins={data.pins}
@@ -101,7 +99,7 @@ export default function MapPage() {
                 </span>
               ))}
             </p>
-          ) : <p className="hand" style={{ marginTop: 12 }}>Connect the pins to draw the route across the map.</p>}
+          ) : <p className="annotation" style={{ marginTop: 12 }}>Connect the pins to draw the route across the map.</p>}
         </section>
         <section className="pin-collage">
           {(data?.pins ?? []).map((pin) => (
@@ -157,7 +155,7 @@ export default function MapPage() {
           </section>
         ) : null}
         {selected ? (
-          <section className="spread stack">
+          <section className="graph-sheet stack">
             <h2>{selected.label}</h2>
             <input className="plain" value={selected.label} onChange={(e) => setSelected({ ...selected, label: e.target.value })} />
             <textarea value={selected.note ?? ""} onChange={(e) => setSelected({ ...selected, note: e.target.value })} placeholder="What happened here?" />
@@ -178,7 +176,7 @@ export default function MapPage() {
             </div>
           </section>
         ) : null}
-        <section className="spread stack">
+        <section className="graph-sheet stack">
           <h2>Route and sharing</h2>
           <button className="send-hand" onClick={async () => {
             await api(`/api/groups/${id}/map`, { method: "POST", body: JSON.stringify({ action: "route", pinIds: data?.pins.map((pin) => pin.id) ?? [] }) });

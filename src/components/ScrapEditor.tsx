@@ -29,6 +29,18 @@ export type ScrapObject = {
   bg?: string;
 };
 
+function scrapFont(font?: string) {
+  if (font === "serif") return "var(--font-display), var(--display)";
+  if (font === "sans") return "var(--font-sans), var(--sans)";
+  return "var(--font-hand), var(--hand)";
+}
+
+function handwrittenFont(font?: string, kind?: string) {
+  if (font === "serif" || font === "sans") return false;
+  if (kind === "headline" && font !== "hand") return false;
+  return true;
+}
+
 type Page = {
   id: string;
   title: string;
@@ -40,13 +52,13 @@ type Page = {
 };
 
 const BACKGROUNDS = [
-  ["cream", "Plain cream", "bg-cream"],
+  ["cream", "Cloud paper", "bg-cream"],
   ["lined", "Lined notebook", "bg-lined"],
   ["graph", "Graph paper", "bg-graph"],
   ["dots", "Dotted paper", "bg-dots"],
   ["torn", "Torn paper", "bg-torn"],
   ["postcard", "Vintage postcard", "bg-postcard"],
-  ["sand", "Sandy beige", "bg-sand"],
+  ["sand", "Warm sand", "bg-sand"],
   ["pale", "Pale ocean", "bg-pale"],
   ["sky", "Sky blue", "bg-sky"],
   ["deep", "Deep ocean", "bg-deep"],
@@ -102,7 +114,8 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
       const width = Math.max(node.clientWidth, node.getBoundingClientRect().width);
       const byWidth = (width - 8) / 720;
       const byHeight = Math.max(window.innerHeight - 210, 620) / 960;
-      setScale(Math.max(1.22, Math.min(1.62, Math.min(byWidth, byHeight * 1.12))));
+      const floor = window.innerWidth < 760 ? 0.36 : 1.22;
+      setScale(Math.max(floor, Math.min(1.62, Math.min(byWidth, byHeight * 1.12))));
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -246,10 +259,14 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
   return (
     <div className="stack scrap-desk">
       <div className="scrap-mast">
-        <p className="kicker">shared page</p>
-        <h1 className="scrap-page-title">{page.title || "The page itself"}</h1>
-        <span className="stamp scrap-kept">kept</span>
-        <span className="hand scrap-status">{status}</span>
+        <div className="scrap-mast-copy">
+          <p className="kicker">shared page</p>
+          <h1 className="scrap-page-title">{page.title || "The page itself"}</h1>
+        </div>
+        <div className="scrap-mast-meta">
+          <span className="stamp scrap-kept">kept</span>
+          <span className="hand scrap-status">{status}</span>
+        </div>
       </div>
       <div className="row scrap-tools scrap-actions">
         <input className="plain lined-search" style={{ maxWidth: 180 }} value={page.title} onChange={(e) => setPage({ ...page, title: e.target.value })} />
@@ -261,7 +278,7 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
         <button className="send-hand" onClick={() => add({ kind: "note", text: "remember this", w: 260, h: 170, bg: "#fffdf7" })}>note</button>
         <button className="send-hand" onClick={() => add({ kind: "tape", w: 210, h: 38 })}>tape</button>
         <button className="send-hand" onClick={() => add({ kind: "shape", w: 240, h: 170, frame: "polaroid" })}>frame</button>
-        <button className="send-hand" onClick={() => add({ kind: "clipping", text: "Harbor lights stay on", w: 250, h: 170, bg: "#f4efe4" })}>clipping</button>
+        <button className="send-hand" onClick={() => add({ kind: "clipping", text: "Harbor lights stay on", w: 250, h: 170, bg: "#e7f1f4" })}>clipping</button>
         <button className="send-hand" onClick={() => add({ kind: "headline", text: "Coast road opens at dawn", w: 300, h: 90, bg: "#fffdf7" })}>headline</button>
         <label className="send-hand">photo
           <input hidden type="file" accept="image/*" onChange={async (event) => {
@@ -340,7 +357,7 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
                     text: clip.kind === "headline" ? clip.title : `${clip.title}\n${clip.body}`,
                     w: clip.kind === "headline" || clip.kind === "label" ? 280 : 240,
                     h: clip.kind === "headline" ? 88 : clip.kind === "ticket" || clip.kind === "label" ? 92 : 168,
-                    bg: clip.kind === "ad" ? "#f7e7c8" : clip.kind === "fragment" ? "#fff8ea" : "#f4efe4",
+                    bg: clip.kind === "ad" ? "#e8d6b5" : clip.kind === "fragment" ? "#fffdf7" : "#e7f1f4",
                     font: "hand",
                     fontSize: clip.kind === "headline" ? 28 : 22,
                   })}
@@ -397,7 +414,7 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
                 <div
                   key={object.id}
                   className={`obj scrap-draggable ${selected === object.id ? "selected" : ""}`}
-                  style={{ left: object.x, top: object.y, width: object.w, height: object.h, transform: `rotate(${object.rotation}deg)`, zIndex: object.z }}
+                  style={{ left: object.x, top: object.y, width: object.w, height: object.h, transform: `rotate(${object.rotation}deg)`, zIndex: selected === object.id ? 900 + object.z : object.z }}
                   onPointerDown={(event) => {
                     event.stopPropagation();
                     event.preventDefault();
@@ -411,24 +428,24 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
                   {object.kind === "photo" && object.photoId ? (
                     <figure style={{ margin: 0, height: "100%", background: object.frame === "plain" ? "transparent" : "#fffdf7", padding: object.frame === "polaroid" ? "8px 8px 28px" : 6, border: object.frame === "stamp" ? "6px dashed #245a78" : object.frame === "postcard" ? "8px solid #e8d6b5" : undefined }}>
                       <img src={photoUrl(object.photoId)!} alt="" style={{ width: "100%", height: object.frame === "polaroid" ? "78%" : "100%", objectFit: "cover" }} />
-                      {object.text ? <figcaption style={{ fontFamily: "var(--hand)", textAlign: "center" }}>{object.text}</figcaption> : null}
+                      {object.text ? <figcaption className="scrap-hand" style={{ fontFamily: scrapFont("hand"), textAlign: "center" }}>{object.text}</figcaption> : null}
                     </figure>
                   ) : null}
                   {object.kind === "caption" || object.kind === "note" ? (
-                    <div style={{
+                    <div className={object.font === "serif" || object.font === "sans" ? undefined : "scrap-hand"} style={{
                       width: "100%", height: "100%", padding: 8, background: object.bg ?? "rgba(255,253,247,0.92)",
                       color: object.color ?? "#493528", fontSize: object.fontSize ?? 24, fontWeight: object.bold ? 700 : 400, fontStyle: object.italic ? "italic" : "normal",
-                      textAlign: object.align ?? "left", fontFamily: object.font === "serif" ? "var(--display)" : object.font === "sans" ? "var(--sans)" : "var(--hand)",
+                      textAlign: object.align ?? "left", fontFamily: scrapFont(object.font),
                       boxShadow: object.kind === "note" ? "0 8px 16px rgba(73,53,40,.12)" : undefined,
-                      overflow: "hidden", lineHeight: 1.05,
+                      overflow: "hidden", lineHeight: 1.2,
                     }}>{object.text}</div>
                   ) : null}
                   {object.kind === "tape" ? <div style={{ width: "100%", height: "100%", background: "repeating-linear-gradient(90deg, rgba(199,227,232,.92), rgba(199,227,232,.92) 10px, rgba(169,213,232,.75) 10px, rgba(169,213,232,.75) 14px)", boxShadow: "0 2px 4px rgba(73,53,40,.12)" }} /> : null}
                   {object.kind === "shape" ? <div style={{ width: "100%", height: "100%", background: "#fffdf7", padding: 10, boxShadow: "0 10px 18px rgba(73,53,40,.16)", border: "1px solid #e8d6b5" }}><div style={{ width: "100%", height: "100%", background: "#e7f1f4" }} /></div> : null}
                   {["clipping", "headline", "ad", "snippet", "article", "fragment", "label", "ticket"].includes(object.kind) ? (
-                    <div className={`paper-piece piece-${object.kind}`} style={{ background: object.bg ?? "#f4efe4", color: object.color ?? "#1e3a4c", fontSize: object.fontSize ?? 18 }}>
+                    <div className={`paper-piece piece-${object.kind}${handwrittenFont(object.font, object.kind) ? " scrap-hand" : ""}`} style={{ background: object.bg ?? "#e7f1f4", color: object.color ?? "#1e3a4c", fontSize: object.fontSize ?? 18, fontFamily: handwrittenFont(object.font, object.kind) ? scrapFont("hand") : scrapFont(object.font === "sans" ? "sans" : "serif") }}>
                       <span className="piece-kicker">{object.kind}</span>
-                      <p style={{ fontFamily: object.font === "serif" ? "var(--decorative)" : object.font === "sans" ? "var(--sans)" : "var(--hand)", fontWeight: object.bold ? 700 : 400, fontStyle: object.italic ? "italic" : "normal", textAlign: object.align ?? "left" }}>{object.text}</p>
+                      <p className={handwrittenFont(object.font, object.kind) ? "scrap-hand" : undefined} style={{ fontFamily: handwrittenFont(object.font, object.kind) ? scrapFont("hand") : scrapFont(object.font === "sans" ? "sans" : "serif"), fontWeight: object.bold ? 700 : 400, fontStyle: object.italic ? "italic" : "normal", textAlign: object.align ?? "left" }}>{object.text}</p>
                     </div>
                   ) : null}
                   {selected === object.id ? <>

@@ -53,22 +53,12 @@ export async function POST(request: Request) {
   await sql(
     `insert into scrapbook_pages (id, group_id, title, trip_day, background, objects, updated_by)
      values ($1, $2, 'First page', 1, 'lined', $4::jsonb, $3)`,
-    [newId(), id, viewer.sub,       JSON.stringify([
-      { id: "map-a", kind: "sticker", stickerId: "map", x: 360, y: -8, w: 340, h: 250, rotation: 8, z: 1 },
-      { id: "tape-a", kind: "tape", x: 24, y: 8, w: 230, h: 36, rotation: -14, z: 2 },
-      { id: "note-a", kind: "note", x: 18, y: 36, w: 300, h: 110, rotation: -5, z: 4, text: "start with one day you want to remember", bg: "#fff8ea", font: "hand", fontSize: 32, color: "#493528" },
-      { id: "shell-a", kind: "sticker", stickerId: "shell", x: -16, y: 150, w: 250, h: 250, rotation: -16, z: 8 },
-      { id: "stamp-a", kind: "sticker", stickerId: "stamp", x: 468, y: 168, w: 250, h: 250, rotation: 12, z: 9 },
-      { id: "heart-a", kind: "sticker", stickerId: "heart", x: 214, y: 128, w: 250, h: 250, rotation: 8, z: 12 },
-      { id: "compass-a", kind: "sticker", stickerId: "compass", x: 28, y: 360, w: 260, h: 260, rotation: -8, z: 10 },
-      { id: "caption-a", kind: "caption", x: 250, y: 390, w: 280, h: 90, rotation: -3, z: 6, text: "the trip starts here", font: "hand", fontSize: 36, color: "#493528", align: "center", bg: "rgba(255,253,247,0.92)" },
-      { id: "sun-a", kind: "sticker", stickerId: "sun", x: -8, y: 560, w: 240, h: 240, rotation: -8, z: 11 },
-      { id: "flower-a", kind: "sticker", stickerId: "flower", x: 470, y: 470, w: 250, h: 250, rotation: 14, z: 7 },
-      { id: "pass-a", kind: "sticker", stickerId: "pass", x: 210, y: 620, w: 330, h: 180, rotation: -6, z: 13 },
-      { id: "tape-b", kind: "tape", x: 48, y: 820, w: 220, h: 36, rotation: 8, z: 16 },
-      { id: "post-a", kind: "sticker", stickerId: "postmark", x: 12, y: 740, w: 220, h: 180, rotation: -8, z: 14 },
-      { id: "plane-a", kind: "sticker", stickerId: "plane", x: 500, y: 700, w: 210, h: 190, rotation: 16, z: 15 },
-      { id: "camera-a", kind: "sticker", stickerId: "camera", x: 268, y: 780, w: 250, h: 160, rotation: -4, z: 17 },
+    [newId(), id, viewer.sub, JSON.stringify([
+      { id: "tape-a", kind: "tape", x: 36, y: 28, w: 168, h: 30, rotation: -10, z: 2 },
+      { id: "note-a", kind: "note", x: 48, y: 64, w: 300, h: 120, rotation: -3, z: 4, text: "start with one day you want to remember", bg: "#d5e6ef", font: "hand", fontSize: 28, color: "#1e3a4c" },
+      { id: "caption-a", kind: "caption", x: 48, y: 220, w: 340, h: 80, rotation: -2, z: 6, text: "the trip starts here", font: "hand", fontSize: 32, color: "#493528", align: "center", bg: "rgba(255,253,247,0.92)" },
+      { id: "shell-a", kind: "sticker", stickerId: "shell", x: 430, y: 210, w: 140, h: 140, rotation: 12, z: 8 },
+      { id: "pass-a", kind: "sticker", stickerId: "pass", x: 248, y: 360, w: 200, h: 128, rotation: -5, z: 13 },
     ])],
   );
   return json({ id, inviteCode: code });

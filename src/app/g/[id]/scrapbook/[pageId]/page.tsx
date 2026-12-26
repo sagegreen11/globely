@@ -9,7 +9,7 @@ export default function ScrapbookPage() {
   const { id, pageId } = useParams<{ id: string; pageId: string }>();
   return (
     <Shell>
-      <main className="page stack">
+      <main className="page stack trip-leaf">
         <GroupNav id={id} />
         <ScrapEditor groupId={id} pageId={pageId} />
       </main>

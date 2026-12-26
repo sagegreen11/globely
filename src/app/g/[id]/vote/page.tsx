@@ -42,25 +42,40 @@ export default function VotePage() {
 
   return (
     <Shell>
-      <main className="page stack">
+      <main className="page stack trip-leaf">
         <GroupNav id={id} />
+        <section className="trip-panel">
+        <span className="tape-bit tape-secure" style={{ top: 14, left: 28 }} />
+        <span className="stamp trip-stamp">vote</span>
         <p className="kicker">choose a coast</p>
         <h1>Destination voting</h1>
-        <form className="spread stack" onSubmit={async (event) => {
+        <form className="stack" onSubmit={async (event) => {
           event.preventDefault();
           await api(`/api/groups/${id}/polls`, { method: "POST", body: JSON.stringify({ title, destinationIds: picked, deadline: deadline || null, anonymous }) });
           await load();
         }}>
           <label className="field">Poll title<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-          <div className="chips">
+          <div className="vote-picks" role="group" aria-label="Places to vote on">
             {DESTINATIONS.map((destination) => (
-              <button type="button" key={destination.id} className={`chip ${picked.includes(destination.id) ? "on" : ""}`} onClick={() => setPicked(picked.includes(destination.id) ? picked.filter((item) => item !== destination.id) : [...picked, destination.id])}>{destination.name}</button>
+              <button
+                type="button"
+                key={destination.id}
+                className={`vote-pick ${picked.includes(destination.id) ? "on" : ""}`}
+                onClick={() => setPicked(picked.includes(destination.id) ? picked.filter((item) => item !== destination.id) : [...picked, destination.id])}
+              >
+                <img src={destination.photo} alt="" />
+                <span>
+                  <small>{destination.country}</small>
+                  <strong>{destination.name}</strong>
+                </span>
+              </button>
             ))}
           </div>
           <label className="field">Deadline<input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} /></label>
           <label><input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} /> Anonymous votes</label>
           <button className="btn">Create poll</button>
         </form>
+        </section>
         {polls.map((poll) => (
           <article className="card padded stack" key={poll.id}>
             <h2>{poll.title}</h2>

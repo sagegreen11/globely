@@ -29,14 +29,14 @@ export default function SharedMapPage() {
 
   return (
     <Shell>
-      <main className="page stack">
+      <main className="page stack trip-leaf">
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
         {error ? <p className="notice error">{error}</p> : null}
         <section className="map-stage journal-map">
           <div className="map-mast">
             <p className="kicker">shared map</p>
-            <h1 className="hand">{data?.groupName ?? "Opening the map…"}</h1>
-            {data?.destination ? <p className="hand">{data.destination.name} · pins, photographs, notes, and the route stay on this page</p> : null}
+            <h1 className="spread-title">{data?.groupName ?? "Opening the map…"}</h1>
+            {data?.destination ? <p>{data.destination.name} · pins, photographs, notes, and the route stay on this page</p> : null}
           </div>
           <span className="stamp map-stamp">{route.length ? `${route.length} stops` : "shared"}</span>
           <span className="tape-bit" style={{ top: 8, left: 36 }} />
@@ -52,7 +52,7 @@ export default function SharedMapPage() {
             <span className="atlas-fold" aria-hidden="true" />
             <span className="tape-bit map-tape-a" />
             <span className="tape-bit tape-alt map-tape-b" />
-            <p className="ticket map-route-ticket">{route.length ? `${route.length} stops kept on this map` : "shared map"}</p>
+            <p className="annotation map-route-ticket">{route.length ? `${route.length} stops kept on this map` : "shared map"}</p>
             {data ? <TripMap pins={data.pins} destination={data.destination} style={data.style || "paper"} onSelect={(pin) => setSelected(data.pins.find((item) => item.id === pin.id) ?? null)} /> : <div className="map paper" />}
           </div>
           {route.length > 1 ? (

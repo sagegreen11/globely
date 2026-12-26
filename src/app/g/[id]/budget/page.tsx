@@ -51,7 +51,7 @@ const ICONS: Record<string, string> = {
   other: "•",
 };
 
-const SLICE = ["#1e3a4c", "#c45c4a", "#3d7ea6", "#2f6f62", "#c4a882", "#8a5a32", "#7ea3b5"];
+const SLICE = ["#1e3a4c", "#c45c4a", "#3d7ea6", "#2f6f62", "#7ea3b5", "#245a78", "#d5e6ef"];
 
 function CategoryChart({ rows }: { rows: { category: string; total: number }[] }) {
   const spent = rows.filter((row) => row.total > 0);
@@ -60,7 +60,7 @@ function CategoryChart({ rows }: { rows: { category: string; total: number }[] }
   return (
     <div className="category-chart" aria-label="Spending by category">
       <svg viewBox="0 0 42 42" className="category-donut">
-        <circle cx="21" cy="21" r="15.9" fill="none" stroke="#e7dcc8" strokeWidth="7" />
+        <circle cx="21" cy="21" r="15.9" fill="none" stroke="#d5e6ef" strokeWidth="7" />
         {sum > 0 ? spent.map((row, index) => {
           const portion = (row.total / sum) * 100;
           const dash = `${portion} ${100 - portion}`;
@@ -159,15 +159,15 @@ export default function BudgetPage() {
 
   return (
     <Shell>
-      <main className="page stack">
+      <main className="page stack trip-leaf">
         <GroupNav id={id} />
         {error ? <p className="notice error">{error}</p> : null}
-        <section className="open-book ledger-spread">
-          <article className="book-page ledger-hero">
+        <section className="coastal-spread ledger-spread">
+          <article className="coastal-sheet ledger-hero">
             <span className="tape-bit" style={{ top: 12, left: 28 }} />
             <span className="tape-bit tape-alt" style={{ top: 20, right: 32 }} />
             <p className="kicker">trip ledger</p>
-            <h1 className="hand spread-title">Budget pages</h1>
+            <h1 className="spread-title">Budget pages</h1>
             <p className="hand funds-callout">${data.tripRemaining.toFixed(0)} still in the envelope</p>
             <div className="funds">
               <svg className="donut budget-donut" viewBox="0 0 42 42" aria-label={`${data.tripPercent} percent of the trip budget used`}>
@@ -188,15 +188,15 @@ export default function BudgetPage() {
             <div className="savings-scrap">
               <div className={`bucket ${pulse ? "pulse" : ""}`}>
                 <svg viewBox="0 0 220 250" aria-label={`Sand bucket ${data.percent} percent full`}>
-                  <ellipse cx="110" cy="228" rx="62" ry="10" fill="#d9c29b" opacity="0.55" />
-                  <path d="M58 78h104l-14 132H72z" fill="#f4efe4" stroke="#8a5a32" strokeWidth="3" />
+                  <ellipse cx="110" cy="228" rx="62" ry="10" fill="#7ea3b5" opacity="0.35" />
+                  <path d="M58 78h104l-14 132H72z" fill="#e7f1f4" stroke="#245a78" strokeWidth="3" />
                   <path d="M66 86h88l-12 116H78z" fill="#fffdf7" />
                   <clipPath id="sand-well">
                     <path d="M68 90h84l-11 108H79z" />
                   </clipPath>
                   <g clipPath="url(#sand-well)">
-                    <rect x="60" y={198 - fill * 1.08} width="100" height="130" fill="#e2c48a" />
-                    <path d={`M68 ${198 - fill * 1.08}c14 6 28-4 42 1s28-3 42 2v10H68z`} fill="#d2ae72" />
+                    <rect x="60" y={198 - fill * 1.08} width="100" height="130" fill="#7ea3b5" />
+                    <path d={`M68 ${198 - fill * 1.08}c14 6 28-4 42 1s28-3 42 2v10H68z`} fill="#3d7ea6" />
                   </g>
                   <path d="M54 78c8-28 104-28 112 0" fill="none" stroke="#1e3a4c" strokeWidth="6" strokeLinecap="round" />
                   <ellipse cx="110" cy="78" rx="56" ry="10" fill="#d5e6ef" stroke="#1e3a4c" strokeWidth="2" />
@@ -241,23 +241,14 @@ export default function BudgetPage() {
               <input className="plain lined-search" style={{ width: 140 }} value={tripBudget} onChange={(e) => setTripBudget(e.target.value)} placeholder="Trip budget" />
               <button className="send-hand">save the trip budget</button>
             </form>
-            <div className="ledger-prints">
-              {DESTINATIONS.slice(0, 3).map((destination, index) => (
-                <figure className={`print-scrap torn-print ledger-print print-${index}`} key={destination.id}>
-                  <img src={index === 0 ? destination.photo : index === 1 ? destination.photo2 : destination.photo3} alt="" />
-                  <figcaption>{destination.name}</figcaption>
-                </figure>
-              ))}
-              <span className="stamp ledger-stamp">kept</span>
-              <p className="ticket ledger-ticket">keep the receipts with the tickets</p>
-            </div>
+            <p className="ticket ledger-ticket">keep the receipts with the tickets</p>
           </article>
-          <article className="book-page right category-board">
+          <article className="coastal-sheet right category-board">
             <span className="tape-bit" style={{ top: 14, left: 28 }} />
             <span className="tape-bit tape-alt" style={{ top: 16, right: 28 }} />
             <p className="kicker">category limits</p>
-            <h2 className="hand">Where the money went</h2>
-            <p className="hand">Navy is spent. Gold is still left in the limit.</p>
+            <h2>Where the money went</h2>
+            <p className="hand">Navy is spent. Sea glass is still left in the limit.</p>
             <p className="bar-legend"><span className="spent-key">spent</span><span className="left-key">still left</span></p>
             <p className="hand funds-remain-line">${data.tripRemaining.toFixed(0)} left of ${data.tripBudget.toFixed(0)} · ${data.spent.toFixed(0)} spent</p>
             {data.byCategory.map((row) => (
@@ -275,20 +266,7 @@ export default function BudgetPage() {
               <p className="ticket">still left · ${data.tripRemaining.toFixed(0)}</p>
               <p className="hand">limits stay on these tickets until the trip is done</p>
             </div>
-            <div className="ledger-board-prints">
-              {(data.byDestination.length ? data.byDestination : DESTINATIONS.slice(0, 3).map((destination) => ({ destinationId: destination.id, name: destination.name, total: 0 }))).slice(0, 3).map((row, index) => {
-                const place = DESTINATIONS.find((item) => item.id === row.destinationId) ?? DESTINATIONS[index];
-                return (
-                  <figure className={`print-scrap torn-print ledger-print print-${index}`} key={`board-${row.destinationId}`}>
-                    <img src={index === 0 ? place.photo3 : index === 1 ? place.photo : place.photo2} alt="" />
-                    <figcaption>{row.name}{row.total ? ` · $${row.total.toFixed(0)}` : ""}</figcaption>
-                  </figure>
-                );
-              })}
-              <span className="stamp ledger-stamp">kept</span>
-              <p className="ticket">receipts stay with the tickets</p>
-              <p className="hand sticky-scrap ledger-foot-note">${data.tripRemaining.toFixed(0)} still left for the days ahead</p>
-            </div>
+            <p className="hand sticky-scrap ledger-foot-note">${data.tripRemaining.toFixed(0)} still left for the days ahead</p>
           </article>
         </section>
         <section className="ledger-lower">
@@ -307,22 +285,16 @@ export default function BudgetPage() {
         </form>
         <section className="paper-note ledger-scrap dest-spend">
           <span className="tape-bit tape-alt" style={{ top: -6, right: 28 }} />
-          <h3 className="hand">Across destinations</h3>
-          {data.byDestination.length === 0 ? <p className="hand">No expenses yet.</p> : data.byDestination.map((row) => {
-            const place = DESTINATIONS.find((item) => item.id === row.destinationId);
-            return (
-              <figure className="print-scrap torn-print dest-spend-print" key={row.destinationId}>
-                {place ? <img src={place.photo} alt="" /> : <span className="atlas-stop-photo" />}
-                <figcaption>{row.name} · ${row.total.toFixed(0)}</figcaption>
-              </figure>
-            );
-          })}
+          <h3>Across destinations</h3>
+          {data.byDestination.length === 0 ? <p className="hand">No expenses yet.</p> : data.byDestination.map((row) => (
+            <p className="hand" key={row.destinationId}>{row.name} · ${row.total.toFixed(0)}</p>
+          ))}
           <p className="ticket">${data.tripRemaining.toFixed(0)} still left for the trip</p>
         </section>
         <form className="spread ledger-form ledger-scrap" onSubmit={saveExpense}>
           <span className="tape-bit" style={{ top: -8, left: 28 }} />
           <p className="kicker">write it in the ledger</p>
-          <h2 className="hand">{editing ? "Rewrite this expense" : "Add an expense"}</h2>
+          <h2>{editing ? "Rewrite this expense" : "Add an expense"}</h2>
           <div className="ledger-fields">
             <input className="plain lined-search" value={expenseAmount} onChange={(e) => setExpenseAmount(e.target.value)} aria-label="Amount" />
             <select className="plain lined-search" value={category} onChange={(e) => setCategory(e.target.value)}>{data.categories.map((item) => <option key={item}>{item}</option>)}</select>
@@ -363,10 +335,10 @@ export default function BudgetPage() {
             </article>
           ))}
         </section>
-        <section className="open-book ledger-notes">
-          <article className="book-page stack">
+        <section className="coastal-spread ledger-notes">
+          <article className="coastal-sheet stack">
             <span className="tape-bit" style={{ top: 12, left: 24 }} />
-            <h2 className="hand">Your allowance</h2>
+            <h2>Your allowance</h2>
             <form className="row" onSubmit={async (event) => {
               event.preventDefault();
               await api(`/api/groups/${id}/budget`, { method: "POST", body: JSON.stringify({ action: "allowance", amount: Number(allowance) }) });
@@ -378,11 +350,11 @@ export default function BudgetPage() {
             <p>Spent personally: ${data.personal.filter((item) => item.sub === data.me).reduce((sum, item) => sum + Number(item.amount), 0).toFixed(2)}</p>
             <button className="send-hand" onClick={async () => { await api(`/api/groups/${id}/budget`, { method: "POST", body: JSON.stringify({ action: "personal", amount: 24, category, note: "Reported spend" }) }); await load(); }}>write a $24 personal expense</button>
           </article>
-          <article className="book-page right stack">
+          <article className="coastal-sheet right stack">
             <span className="tape-bit tape-alt" style={{ top: 16, right: 28 }} />
-            <h2 className="hand">Who owes what</h2>
+            <h2>Who owes what</h2>
             {data.balances.map((row) => <p className="hand" key={row.sub}>{name(row.sub)}: {row.net >= 0 ? `is owed $${row.net.toFixed(2)}` : `owes $${Math.abs(row.net).toFixed(2)}`}</p>)}
-            <h2 className="hand">Report a repayment</h2>
+            <h2>Report a repayment</h2>
           <p className="muted">This records what members say they paid back. Two other members must confirm before balances change.</p>
           <button className="send-hand" onClick={async () => {
             const other = data.members.find((member) => member.sub !== data.me);
@@ -401,7 +373,7 @@ export default function BudgetPage() {
         </section>
         <section className="collage-board stack ledger-compare">
           <span className="tape-bit" style={{ top: -6, left: 32 }} />
-          <h2 className="hand">Compare destinations</h2>
+          <h2>Compare destinations</h2>
           <button className="send-hand" onClick={() => load(compare)}>refresh the comparison</button>
           <div className="grid cards">
             {data.comparison.map((row) => (

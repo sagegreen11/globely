@@ -19,9 +19,9 @@ export default function ScrapbookIndex() {
   useEffect(() => { load().catch(() => undefined); }, [id]);
   return (
     <Shell>
-      <main className="page stack">
+      <main className="page stack trip-leaf">
         <GroupNav id={id} />
-        <div className="row">
+        <div className="row trip-panel">
           <div>
             <p className="kicker">bound pages</p>
             <h1>Scrapbook</h1>

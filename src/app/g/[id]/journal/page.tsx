@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GroupNav } from "@/components/GroupNav";
 import { Shell } from "@/components/Shell";
+import { DESTINATIONS } from "@/data/destinations";
 import { api, photoUrl, uploadPhoto } from "@/lib/client";
 
 type Entry = { id: string; body: string; entry_date: string; location: string; caption: string; photo_id: string | null; display_name: string };
@@ -20,61 +21,79 @@ export default function JournalPage() {
   const [photoId, setPhotoId] = useState<string>();
   const [noteTitle, setNoteTitle] = useState("");
   const [noteBody, setNoteBody] = useState("");
+  const [ready, setReady] = useState(false);
+  const [place, setPlace] = useState<{ name: string; photo: string; photo2?: string } | null>(null);
 
   async function load() {
     const data = await api<{ entries: Entry[]; prompts: string[] }>(`/api/groups/${id}/journal`);
     setEntries(data.entries);
     setPrompts(data.prompts);
-    const kit = await api<{ notes: Note[] }>(`/api/groups/${id}/kit`);
+    const kit = await api<{ notes: Note[]; destinationId: string | null }>(`/api/groups/${id}/kit`);
     setNotes(kit.notes);
+    const found = kit.destinationId ? DESTINATIONS.find((item) => item.id === kit.destinationId) : undefined;
+    if (found) setPlace(found);
+    setReady(true);
   }
-  useEffect(() => { load().catch(() => undefined); }, [id]);
+  useEffect(() => {
+    load().catch(() => undefined);
+    api<{ destination: { name: string; photo: string; photo2?: string } | null }>(`/api/groups/${id}`)
+      .then((dash) => { if (dash.destination) setPlace(dash.destination); })
+      .catch(() => undefined);
+  }, [id]);
 
   return (
     <Shell>
-      <main className="page stack">
+      <main className="page stack trip-leaf journal-coast">
         <GroupNav id={id} />
-        <section className="journal-spread open-book">
-          <form className="stack lined book-page" onSubmit={async (event) => {
+        <header className="journal-intro">
+          <div>
+            <p className="kicker">kept pages</p>
+            <h1 className="spread-title">Journal</h1>
+            <p className="annotation">write the day before it fades</p>
+          </div>
+          <div className="journal-intro-photos">
+            <figure className="shot">
+              <span className="washi" aria-hidden="true" />
+              <img src={place?.photo ?? DESTINATIONS[0].photo} alt="" />
+              <figcaption>{place?.name ?? DESTINATIONS[0].name}</figcaption>
+            </figure>
+            <figure className="shot journal-shot-side">
+              <img src={place?.photo2 ?? DESTINATIONS[0].photo2} alt="" />
+              <figcaption>later light</figcaption>
+            </figure>
+          </div>
+        </header>
+        <section className="journal-write">
+          <form className="stack graph-sheet" onSubmit={async (event) => {
             event.preventDefault();
             await api(`/api/groups/${id}/journal`, { method: "POST", body: JSON.stringify({ body, location, caption, photoId }) });
             setBody("");
             setPhotoId(undefined);
             await load();
           }}>
-            <span className="tape-bit" style={{ top: 12, left: 24 }} />
-            <span className="stamp home-stamp">today</span>
-            <p className="kicker">lined pages</p>
-            <h1 className="spread-title">Journal</h1>
-            <p className="hand sticky-scrap">write the day before it fades</p>
             <p className="kicker">today’s prompts, if you want them</p>
             <div className="chips">{prompts.map((prompt) => <button type="button" key={prompt} className="stamp-filter" onClick={() => setBody(prompt)}>{prompt}</button>)}</div>
-            <textarea className="hand journal-compose" value={body} onChange={(e) => setBody(e.target.value)} placeholder="A few lines from the day" />
+            <textarea className="journal-compose" value={body} onChange={(e) => setBody(e.target.value)} placeholder="A few lines from the day" />
             <input className="plain" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location" />
             <input className="plain" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Photo caption" />
             <input type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (file) setPhotoId((await uploadPhoto(file, id)).id); }} />
             <button className="keep-stamp">save</button>
           </form>
-          <div className="stack lined book-page right">
-            <span className="tape-bit tape-alt" style={{ top: 16, right: 28 }} />
-            <span className="round-sticker home-round">kept</span>
+          <div className="journal-kept">
             <p className="kicker">pages already written</p>
-            <p className="hand sticky-scrap journal-sticky">evening on the steps</p>
-            {entries.length === 0 ? <p className="hand">The first page is still blank.</p> : null}
+            {ready && entries.length === 0 ? <p className="annotation">The first page is still blank.</p> : null}
             {entries.map((entry, index) => (
-              <article className="paper-note sticky-a journal-entry" key={entry.id}>
+              <article className={`paper-note journal-entry ${index % 2 ? "tilt-right" : "tilt-left"}`} key={entry.id}>
                 <span className="tape-bit" style={{ top: -8, left: 22 }} />
                 <p className="kicker">{entry.display_name} · {String(entry.entry_date).slice(0, 10)} {entry.location}</p>
-                <p className="hand" style={{ fontSize: "1.45rem" }}>{entry.body}</p>
-                {entry.photo_id ? <figure className="polaroid torn-print journal-print" style={{ width: "min(460px, 100%)", margin: "10px 0", transform: index % 2 ? "rotate(4deg)" : "rotate(-3deg)" }}><img src={photoUrl(entry.photo_id)!} alt="" /><figcaption>{entry.caption || "from the day"}</figcaption></figure> : null}
-                {entry.caption ? <p className="hand">{entry.caption}</p> : null}
-                <span className="round-sticker journal-round">{index % 2 ? "go" : "kept"}</span>
+                <p>{entry.body}</p>
+                {entry.photo_id ? <figure className="polaroid torn-print journal-print"><img src={photoUrl(entry.photo_id)!} alt="" /><figcaption>{entry.caption || "from the day"}</figcaption></figure> : null}
+                {entry.caption && !entry.photo_id ? <p className="annotation">{entry.caption}</p> : null}
               </article>
             ))}
-            <p className="ticket journal-ticket">kept from the ferry</p>
           </div>
         </section>
-        <section className="spread stack lined-page">
+        <section className="graph-sheet stack lined-page">
           <h2>Expandable notes</h2>
           <form className="stack" onSubmit={async (event) => {
             event.preventDefault();

@@ -27,6 +27,7 @@ export default function PlanPage() {
   const [tripEnd, setTripEnd] = useState("");
   const [role, setRole] = useState("");
   const [shots, setShots] = useState<{ photo_id: string; caption: string }[]>([]);
+  const [place, setPlace] = useState<{ name: string; photo: string; photo2?: string } | null>(null);
 
   async function load() {
     const data = await api<{ items: Item[] }>(`/api/groups/${id}/itinerary`);
@@ -35,10 +36,11 @@ export default function PlanPage() {
     setPacking(kit.packing);
     setStamps(kit.stamps);
     setShots(kit.gallery ?? []);
-    const dash = await api<{ role: string; group: { trip_start: string | null; trip_end: string | null } }>(`/api/groups/${id}`);
+    const dash = await api<{ role: string; group: { trip_start: string | null; trip_end: string | null }; destination: { name: string; photo: string; photo2?: string } | null }>(`/api/groups/${id}`);
     setRole(dash.role);
     setTripStart(dash.group.trip_start?.slice(0, 10) ?? "");
     setTripEnd(dash.group.trip_end?.slice(0, 10) ?? "");
+    setPlace(dash.destination);
   }
   useEffect(() => { load().catch(() => undefined); }, [id]);
 
@@ -46,16 +48,16 @@ export default function PlanPage() {
 
   return (
     <Shell>
-      <main className="page stack">
+      <main className="page stack trip-leaf">
         <GroupNav id={id} />
-        <section className="open-book">
-          <article className="book-page">
+        <section className="coastal-spread">
+          <article className="coastal-sheet">
             <span className="tape-bit" style={{ top: 12, left: 24 }} />
             <span className="tape-bit tape-alt" style={{ top: 22, right: 36 }} />
             <span className="stamp home-stamp">days</span>
             <p className="kicker">the days ahead</p>
-            <h1 className="hand spread-title">Plan and pack</h1>
-            <p className="hand sticky-scrap">one page for the days, one for the bag</p>
+            <h1 className="spread-title">Plan and pack</h1>
+            <p className="annotation">one page for the days, one for the bag</p>
             <p className="kicker">countdown</p>
             <div className="countdown-stamp">
               <div>
@@ -74,18 +76,19 @@ export default function PlanPage() {
                 <button className="btn secondary">Save dates</button>
               </form>
             ) : null}
-            <div className="spread-collage plan-collage">
-              {shots.slice(0, 3).map((shot, index) => (
-                <figure className={`print-scrap ${index === 0 ? "main torn-print" : index === 1 ? "side" : "low"}`} key={shot.photo_id}>
-                  <img src={photoUrl(shot.photo_id)!} alt="" />
-                  <figcaption>{shot.caption || "from the trip"}</figcaption>
+            <div className="plan-shots">
+              {(shots.length ? shots.slice(0, 2).map((shot) => ({ src: photoUrl(shot.photo_id)!, caption: shot.caption || "from the trip" })) : place ? [{ src: place.photo, caption: place.name }, ...(place.photo2 ? [{ src: place.photo2, caption: "the long way there" }] : [])] : []).map((shot) => (
+                <figure key={shot.src}>
+                  <img src={shot.src} alt="" />
+                  <figcaption>{shot.caption}</figcaption>
                 </figure>
               ))}
             </div>
             <div className="stack" style={{ marginTop: 18 }}>
+              {items.length === 0 ? <p className="plan-empty">No activities yet. Add the first day below.</p> : null}
               {items.map((item) => (
                 <article className="paper-note sticky-a" key={item.id}>
-                  <h3 className="hand">{item.title}</h3>
+                  <h3>{item.title}</h3>
                   <p className="muted">{item.day?.slice(0, 10) || "Unscheduled"} {item.start_time} {item.location}</p>
                   {item.notes ? <p className="hand">{item.notes}</p> : null}
                   <div className="row">
@@ -103,14 +106,15 @@ export default function PlanPage() {
               ))}
             </div>
           </article>
-          <article className="book-page right">
+          <article className="coastal-sheet right">
             <span className="tape-bit" style={{ top: 16, left: 28 }} />
             <span className="round-sticker home-round">pack</span>
             <p className="kicker">what to bring</p>
-            <h2 className="hand">Packing and stamps</h2>
-            <p className="hand sticky-scrap">fold the list into the bag</p>
+            <h2>Packing and stamps</h2>
+            <p className="annotation">fold the list into the bag</p>
             {shots[0] ? (
-              <figure className="print-scrap peek-photo torn-print">
+              <figure className="print-scrap taped-print">
+                <span className="tape-bit tape-alt" style={{ top: -8, right: 22 }} />
                 <img src={photoUrl(shots[0].photo_id)!} alt="" />
                 <figcaption>{shots[0].caption || "from the bag"}</figcaption>
               </figure>

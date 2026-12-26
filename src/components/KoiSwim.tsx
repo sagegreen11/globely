@@ -2,13 +2,29 @@
 
 import { useEffect, useState } from "react";
 
-type Fish = { id: number; top: number; delay: number; duration: number; flip: boolean; hue: string };
+type Fish = { id: number; top: number; delay: number; duration: number; flip: boolean; hue: string; spot: string };
 
 function school(): Fish[] {
   return [
-    { id: 1, top: 38, delay: 0.4, duration: 16, flip: false, hue: "#e27d6a" },
-    { id: 2, top: 74, delay: 7.2, duration: 18, flip: true, hue: "#e0b15a" },
+    { id: 1, top: 34, delay: 0.6, duration: 18, flip: false, hue: "#e27d6a", spot: "#fff8ea" },
+    { id: 2, top: 68, delay: 9.4, duration: 20, flip: true, hue: "#e0b15a", spot: "#f4efe4" },
   ];
+}
+
+function KoiMark({ hue, spot }: { hue: string; spot: string }) {
+  return (
+    <svg viewBox="0 0 120 56" aria-hidden="true">
+      <path d="M78 28c14-16 28-18 36-8-6 6-8 10-6 16 8 4 10 12 2 16-10-8-20-10-32-6z" fill={hue} />
+      <ellipse cx="52" cy="28" rx="30" ry="14" fill={hue} />
+      <path d="M46 16c6-12 18-14 24-4-8 2-14 6-18 12z" fill={hue} />
+      <path d="M40 38c4 10 16 14 24 6-8-2-14-6-18-12z" fill={hue} opacity="0.92" />
+      <ellipse cx="58" cy="26" rx="10" ry="7" fill={spot} opacity="0.85" />
+      <circle cx="40" cy="38" r="5" fill={spot} opacity="0.7" />
+      <circle cx="30" cy="26" r="3.2" fill="#1e3a4c" />
+      <circle cx="31.2" cy="25.2" r="1.1" fill="#fffdf7" />
+      <path d="M24 30c4 2 8 2 12 0" fill="none" stroke="#8a3b2c" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
 }
 
 export function KoiSwim() {
@@ -18,29 +34,24 @@ export function KoiSwim() {
     setFish(school());
     const timer = window.setInterval(() => {
       setFish(school().map((item) => ({ ...item, delay: item.delay + Math.random() * 2 })));
-    }, 22000);
+    }, 28000);
     return () => window.clearInterval(timer);
   }, []);
 
   return (
     <div className="koi-layer" aria-hidden="true">
       {fish.map((item) => (
-        <svg
+        <div
           key={`${item.id}-${item.delay}`}
           className={`koi-fish ${item.flip ? "from-right" : "from-left"}`}
-          viewBox="0 0 64 28"
           style={{
             top: `${item.top}%`,
             animationDelay: `${item.delay}s`,
             animationDuration: `${item.duration}s`,
           }}
         >
-          <ellipse cx="30" cy="14" rx="18" ry="8" fill={item.hue} />
-          <path d="M46 14c8-6 14-4 16 0-2 4-8 6-16 0z" fill={item.hue} />
-          <path d="M22 8c2-6 8-7 10-2" fill="#fff8ea" opacity="0.7" />
-          <circle cx="18" cy="13" r="1.6" fill="#1e3a4c" />
-          <path d="M28 18c6 2 12 1 16-2" fill="none" stroke="#fffdf7" strokeWidth="1.4" opacity="0.55" />
-        </svg>
+          <KoiMark hue={item.hue} spot={item.spot} />
+        </div>
       ))}
     </div>
   );

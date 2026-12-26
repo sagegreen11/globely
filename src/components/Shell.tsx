@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
-import { KoiSwim } from "@/components/KoiSwim";
 import { LoadingScreen } from "@/components/LoadingScreen";
 
 type Me = {
@@ -30,12 +29,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="shell">
       <LoadingScreen />
-      <KoiSwim />
       <header className="topbar">
         <Link className="brand" href="/">
           Globe
         </Link>
-        <span className="nav-stamp" aria-hidden="true">post</span>
         <nav className="nav">
           <Link className={pathname === "/" ? "active" : ""} href="/">Home</Link>
           <Link className={pathname.startsWith("/discover") ? "active" : ""} href="/discover">Places</Link>
@@ -54,6 +51,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <Link href="/">Home</Link>
         <Link href="/discover">Places</Link>
         <Link href="/groups">Trips</Link>
+        <Link href="/notes">Notes</Link>
         <Link href="/profile">You</Link>
       </nav>
     </div>
