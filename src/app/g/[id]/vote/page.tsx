@@ -94,7 +94,7 @@ export default function VotePage() {
               <p className="kicker">the group chose</p>
               <h1>{reveal.winner.name}</h1>
               <p>{reveal.total ? Math.round((reveal.winner.votes / reveal.total) * 100) : 0}% of the votes</p>
-              {(reveal.winner.destination?.facts ?? []).slice(0, 3).map((fact) => <p key={fact}>{fact}</p>)}
+              {(reveal.winner.destination?.facts ?? []).slice(0, 3).map((fact) => <p className="fact" key={fact}>{fact}</p>)}
               <p>Pack the postcards. The planning starts here.</p>
               <button className="btn" onClick={async () => {
                 const destinationId = reveal.winner?.destination?.id;

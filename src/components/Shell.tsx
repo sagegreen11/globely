@@ -39,7 +39,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             Notes{me?.unread ? ` (${me.unread})` : ""}
           </Link>
           <Link className={pathname === "/profile" ? "active" : ""} href="/profile">
-            {me?.profile.display_name ?? "Profile"}
+            You
           </Link>
         </nav>
       </header>

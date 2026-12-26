@@ -52,8 +52,14 @@ export async function POST(request: Request) {
   await sql("insert into group_members (group_id, sub, role) values ($1, $2, 'creator')", [id, viewer.sub]);
   await sql(
     `insert into scrapbook_pages (id, group_id, title, trip_day, background, objects, updated_by)
-     values ($1, $2, 'First page', 1, 'cream', '[]'::jsonb, $3)`,
-    [newId(), id, viewer.sub],
+     values ($1, $2, 'First page', 1, 'lined', $4::jsonb, $3)`,
+    [newId(), id, viewer.sub, JSON.stringify([
+      { id: "tape-a", kind: "tape", x: 48, y: 36, w: 150, h: 28, rotation: -8, z: 1 },
+      { id: "note-a", kind: "note", x: 56, y: 70, w: 210, h: 120, rotation: -2, z: 2, text: "start with one day you want to remember", bg: "#fff8ea", font: "hand", fontSize: 26, color: "#493528" },
+      { id: "shell-a", kind: "sticker", stickerId: "shell", x: 470, y: 64, w: 120, h: 120, rotation: 8, z: 3 },
+      { id: "stamp-a", kind: "sticker", stickerId: "stamp", x: 500, y: 220, w: 110, h: 110, rotation: -12, z: 4 },
+      { id: "caption-a", kind: "caption", x: 70, y: 230, w: 280, h: 80, rotation: -3, z: 5, text: "the trip starts here", font: "hand", fontSize: 32, color: "#493528", align: "center", bg: "rgba(255,253,247,0.92)" },
+    ])],
   );
   return json({ id, inviteCode: code });
 }

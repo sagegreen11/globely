@@ -8,12 +8,10 @@ import { DESTINATIONS } from "@/data/destinations";
 
 export default function HomePage() {
   const [groups, setGroups] = useState<{ id: string; name: string }[]>([]);
-  const [name, setName] = useState("");
 
   useEffect(() => {
-    api<{ profile: { display_name: string }; groups: { id: string; name: string }[] }>("/api/me")
+    api<{ groups: { id: string; name: string }[] }>("/api/me")
       .then((data) => {
-        setName(data.profile.display_name);
         setGroups(data.groups);
       })
       .catch(() => undefined);
@@ -33,7 +31,7 @@ export default function HomePage() {
               <Link className="btn" href="/groups/new">Start a group</Link>
               <Link className="btn secondary" href="/discover">Browse places</Link>
             </div>
-            <p className="muted">Signed in as {name || "a traveler"}. Your account comes from the app sign-in, so there is no separate Globe password.</p>
+            <p className="muted">Your account comes from the app sign-in, so there is no separate Globe password.</p>
           </div>
           <figure className="polaroid">
             <img src={DESTINATIONS[0].photo} alt="Amalfi Coast" />

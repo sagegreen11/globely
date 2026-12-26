@@ -227,7 +227,7 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
         ))}
       </div>
       <div className="toolbar">
-        <button className="btn secondary" onClick={() => add({ kind: "caption", text: "write here", font: "hand", fontSize: 28, color: "#493528", align: "center" })}>Caption</button>
+        <button className="btn secondary" onClick={() => add({ kind: "caption", text: "write here", font: "hand", fontSize: 28, color: "#493528", align: "center", bg: "rgba(255,253,247,0.88)", w: 240, h: 72 })}>Caption</button>
         <button className="btn secondary" onClick={() => add({ kind: "note", text: "remember this", w: 160, h: 120, bg: "#fffdf7" })}>Note</button>
         <button className="btn secondary" onClick={() => add({ kind: "tape", w: 140, h: 28 })}>Tape</button>
         <button className="btn secondary" onClick={() => add({ kind: "shape", w: 160, h: 110, frame: "polaroid" })}>Frame</button>
@@ -281,7 +281,7 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
               <p className="kicker">{group}</p>
               <div className="chips">
                 {STICKERS.filter((sticker) => sticker.group === group).map((sticker) => (
-                  <button key={sticker.id} className="chip" title={sticker.label} onClick={() => add({ kind: "sticker", stickerId: sticker.id, w: 92, h: 92 })} dangerouslySetInnerHTML={{ __html: sticker.svg }} />
+                  <button key={sticker.id} className="sticker-pick" title={sticker.label} aria-label={sticker.label} onClick={() => add({ kind: "sticker", stickerId: sticker.id, w: 108, h: 108 })} dangerouslySetInnerHTML={{ __html: sticker.svg }} />
                 ))}
               </div>
             </div>
@@ -318,14 +318,14 @@ export function ScrapEditor({ groupId, pageId }: { groupId: string; pageId: stri
                   ) : null}
                   {object.kind === "caption" || object.kind === "note" ? (
                     <div style={{
-                      width: "100%", height: "100%", padding: 8, background: object.bg ?? (object.kind === "note" ? "#fffdf7" : "transparent"),
+                      width: "100%", height: "100%", padding: 8, background: object.bg ?? "rgba(255,253,247,0.92)",
                       color: object.color ?? "#493528", fontSize: object.fontSize ?? 24, fontWeight: object.bold ? 700 : 400, fontStyle: object.italic ? "italic" : "normal",
                       textAlign: object.align ?? "left", fontFamily: object.font === "serif" ? "var(--serif)" : object.font === "sans" ? "var(--sans)" : "var(--hand)",
                       boxShadow: object.kind === "note" ? "0 8px 16px rgba(73,53,40,.12)" : undefined,
                     }}>{object.text}</div>
                   ) : null}
-                  {object.kind === "tape" ? <div style={{ width: "100%", height: "100%", background: "rgba(199,227,232,.85)" }} /> : null}
-                  {object.kind === "shape" ? <div style={{ width: "100%", height: "100%", border: "8px solid #fffdf7", boxShadow: "inset 0 0 0 1px #d9c29b", background: "rgba(255,253,247,.35)" }} /> : null}
+                  {object.kind === "tape" ? <div style={{ width: "100%", height: "100%", background: "repeating-linear-gradient(90deg, rgba(199,227,232,.92), rgba(199,227,232,.92) 10px, rgba(169,213,232,.75) 10px, rgba(169,213,232,.75) 14px)", boxShadow: "0 2px 4px rgba(73,53,40,.12)" }} /> : null}
+                  {object.kind === "shape" ? <div style={{ width: "100%", height: "100%", background: "#fffdf7", padding: 10, boxShadow: "0 10px 18px rgba(73,53,40,.16)", border: "1px solid #e8d6b5" }}><div style={{ width: "100%", height: "100%", background: "#e7f1f4" }} /></div> : null}
                   {selected === object.id ? <>
                     <span className="handle" onPointerDown={(event) => { event.stopPropagation(); const start = point(event); drag.current = { id: object.id, mode: "resize", ox: start.x, oy: start.y, start: object }; }} />
                     <span className="rotator" onPointerDown={(event) => { event.stopPropagation(); const start = point(event); drag.current = { id: object.id, mode: "rotate", ox: start.x, oy: start.y, start: object }; }} />

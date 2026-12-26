@@ -55,13 +55,25 @@ export default function BudgetPage() {
         <h1>Shared budget</h1>
         <section className="card padded" style={{ textAlign: "center" }}>
           <div className={`bucket ${pulse ? "pulse" : ""}`}>
-            <svg viewBox="0 0 160 190">
-              <path d="M30 40h100l-12 120H42z" fill="#fffdf7" stroke="#493528" strokeWidth="3" />
-              <clipPath id="sand"><path d="M34 46h92l-10 108H44z" /></clipPath>
-              <rect clipPath="url(#sand)" x="30" y={160 - fill * 1.05} width="100" height="140" fill="#d9c29b">
-                <animate attributeName="y" dur="0.6s" to={160 - fill * 1.05} />
-              </rect>
-              <path d="M24 40c10-18 102-18 112 0" fill="none" stroke="#245a78" strokeWidth="4" />
+            <svg viewBox="0 0 220 250" aria-label={`Sand bucket ${data.percent} percent full`}>
+              <ellipse cx="110" cy="228" rx="62" ry="10" fill="#d9c29b" opacity="0.55" />
+              <path d="M58 78h104l-14 132H72z" fill="#f4efe4" stroke="#8a5a32" strokeWidth="3" />
+              <path d="M66 86h88l-12 116H78z" fill="#fffdf7" />
+              <clipPath id="sand-well">
+                <path d="M68 90h84l-11 108H79z" />
+              </clipPath>
+              <g clipPath="url(#sand-well)">
+                <rect x="60" y={198 - fill * 1.08} width="100" height="130" fill="#e2c48a" />
+                <path d={`M68 ${198 - fill * 1.08}c14 6 28-4 42 1s28-3 42 2v10H68z`} fill="#d2ae72" />
+                <circle cx="92" cy={210 - fill * 0.4} r="2" fill="#c49a5a" />
+                <circle cx="124" cy={204 - fill * 0.5} r="1.6" fill="#f0d7a8" />
+                <circle cx="108" cy={214 - fill * 0.35} r="1.4" fill="#b8894e" />
+              </g>
+              <path d="M54 78c8-28 104-28 112 0" fill="none" stroke="#245a78" strokeWidth="6" strokeLinecap="round" />
+              <path d="M62 74h96" stroke="#a9d5e8" strokeWidth="3" />
+              <ellipse cx="110" cy="78" rx="56" ry="10" fill="#e7f1f4" stroke="#245a78" strokeWidth="2" />
+              <path d="M150 168l18 28" stroke="#8a5a32" strokeWidth="4" strokeLinecap="round" />
+              <path d="M160 190c8 2 14 8 12 14-8-2-14-6-16-12z" fill="#c9846a" />
             </svg>
           </div>
           <h2>{data.percent}% of the sand</h2>

@@ -35,7 +35,7 @@ export const DESTINATIONS: Destination[] = [
     activities: ["Boat days", "Coastal hikes", "Photography", "Swimming"],
     food: ["Scialatielli ai frutti di mare", "Delizia al limone", "Fresh anchovies"],
     travel: "Fly into Naples, then ferry or driver along the coast. Summer books early.",
-    facts: ["Many towns are reachable more easily by boat than by road.", "Sfusato lemons here are protected by name."],
+    facts: ["Many towns are reachable more easily by boat than by road.", "Sfusato lemons here are protected by name.", "The coastal road was cut into the cliffs in the nineteenth century."],
     costs: { stay: 160, move: 40, food: 55, play: 35, other: 20 },
   },
   {
@@ -54,7 +54,7 @@ export const DESTINATIONS: Destination[] = [
     activities: ["Tram rides", "River walks", "Surf day trips", "Food tours"],
     food: ["Pastéis de nata", "Bifana", "Grilled sardines"],
     travel: "Walkable center, easy metro, and trains to Cascais and Sintra.",
-    facts: ["Lisbon is older than Rome.", "The 28 tram is as much a viewpoint as a ride."],
+    facts: ["Lisbon is older than Rome.", "The 28 tram is as much a viewpoint as a ride.", "Seven hills shape the old neighborhoods above the river."],
     costs: { stay: 110, move: 18, food: 40, play: 25, other: 15 },
   },
   {
@@ -73,7 +73,7 @@ export const DESTINATIONS: Destination[] = [
     activities: ["Temple walks", "Cycling", "Photography", "Cooking class"],
     food: ["Kaiseki", "Yudofu", "Matcha sweets"],
     travel: "Shinkansen from Tokyo or Osaka. Book popular ryokan ahead in spring and autumn.",
-    facts: ["Kyoto has more than a thousand temples.", "Some lanes still follow the old grid."],
+    facts: ["Kyoto has more than a thousand temples.", "Some lanes still follow the old grid.", "The city served as Japan's capital for more than a thousand years."],
     costs: { stay: 130, move: 25, food: 50, play: 30, other: 15 },
   },
   {
@@ -92,7 +92,7 @@ export const DESTINATIONS: Destination[] = [
     activities: ["Surf", "Snorkel", "Yoga", "Waterfall hikes"],
     food: ["Nasi campur", "Satay", "Fresh fruit breakfasts"],
     travel: "Fly into Denpasar. Traffic is slow; plan fewer bases.",
-    facts: ["Balinese calendars run on several cycles at once.", "Offerings are placed daily in many homes and shops."],
+    facts: ["Balinese calendars run on several cycles at once.", "Offerings are placed daily in many homes and shops.", "Many villages keep a temple calendar beside the modern one."],
     costs: { stay: 60, move: 15, food: 22, play: 28, other: 10 },
   },
   {
@@ -111,7 +111,7 @@ export const DESTINATIONS: Destination[] = [
     activities: ["Hiking", "Kayak", "Jet boat", "Scenic flights"],
     food: ["Lamb", "Central Otago pinot", "Bakery pies"],
     travel: "Fly into Queenstown. Weather turns quickly; pack layers.",
-    facts: ["The Remarkables often hold snow into late spring.", "Lake Wakatipu has a gentle tidal rhythm."],
+    facts: ["The Remarkables often hold snow into late spring.", "Lake Wakatipu has a gentle tidal rhythm.", "Queenstown sits on the shore of Lake Wakatipu."],
     costs: { stay: 150, move: 35, food: 50, play: 70, other: 20 },
   },
   {
@@ -130,7 +130,7 @@ export const DESTINATIONS: Destination[] = [
     activities: ["Market walks", "Cooking class", "Hammam", "Desert day trip"],
     food: ["Tagine", "Mint tea", "Msemen"],
     travel: "The medina is easiest on foot. Agree prices before a guided wander.",
-    facts: ["Many riads turn inward around a courtyard.", "The Koutoubia minaret is a city landmark from afar."],
+    facts: ["Many riads turn inward around a courtyard.", "The Koutoubia minaret is a city landmark from afar.", "The medina is a UNESCO World Heritage site."],
     costs: { stay: 70, move: 12, food: 25, play: 22, other: 12 },
   },
   {
@@ -149,7 +149,7 @@ export const DESTINATIONS: Destination[] = [
     activities: ["Hiking", "Canoe", "Wildlife watching", "Hot springs"],
     food: ["Hearty breakfasts", "Local game", "Trail picnics"],
     travel: "Fly into Calgary, then shuttle or car. Shuttle seats to the lakes sell out.",
-    facts: ["Lake color comes from glacial rock flour.", "The town sits inside a national park."],
+    facts: ["Lake color comes from glacial rock flour.", "The town sits inside a national park.", "Moraine Lake is closed to private cars in peak season."],
     costs: { stay: 160, move: 40, food: 48, play: 35, other: 18 },
   },
   {
@@ -168,7 +168,7 @@ export const DESTINATIONS: Destination[] = [
     activities: ["Beach", "Tapas crawl", "Bike the coast", "Museum afternoons"],
     food: ["Pa amb tomàquet", "Seafood rice", "Crema catalana"],
     travel: "Metro covers the center. Book major sights ahead.",
-    facts: ["Eixample blocks were planned with chamfered corners.", "Catalan and Spanish are both widely spoken."],
+    facts: ["Eixample blocks were planned with chamfered corners.", "Catalan and Spanish are both widely spoken.", "The Sagrada Família has been under construction since 1882."],
     costs: { stay: 125, move: 16, food: 45, play: 30, other: 16 },
   },
   {
@@ -187,7 +187,7 @@ export const DESTINATIONS: Destination[] = [
     activities: ["Caldera cruise", "Swimming", "Photography", "Coast walks"],
     food: ["Tomatokeftedes", "Fava", "Fresh fish"],
     travel: "Fly or ferry in. Stay outside the sunset crush if you want quiet.",
-    facts: ["The caldera is the rim of an ancient eruption.", "Assyrtiko grapes grow in volcanic soil."],
+    facts: ["The caldera is the rim of an ancient eruption.", "Assyrtiko grapes grow in volcanic soil.", "Whitewashed villages sit along the volcanic rim."],
     costs: { stay: 180, move: 30, food: 50, play: 40, other: 18 },
   },
   {
@@ -206,7 +206,7 @@ export const DESTINATIONS: Destination[] = [
     activities: ["Hiking", "Penguin coast", "Wine lands", "Surf"],
     food: ["Cape Malay curry", "Braai", "Seafood"],
     travel: "A car helps for the peninsula. Wind can close the cableway.",
-    facts: ["You can see two oceans on one peninsula drive.", "Tablecloth cloud often settles on the mountain."],
+    facts: ["You can see two oceans on one peninsula drive.", "Tablecloth cloud often settles on the mountain.", "Table Mountain is one of the oldest mountains on Earth."],
     costs: { stay: 100, move: 28, food: 35, play: 40, other: 14 },
   },
   {
@@ -225,7 +225,7 @@ export const DESTINATIONS: Destination[] = [
     activities: ["Hot springs", "Whale watch", "Waterfall drives", "Northern lights in season"],
     food: ["Lamb soup", "Skyr", "Fresh fish"],
     travel: "Rent a car for day trips. Weather changes by the hour.",
-    facts: ["Most homes are heated with geothermal water.", "Summer nights stay bright for weeks."],
+    facts: ["Most homes are heated with geothermal water.", "Summer nights stay bright for weeks.", "The island sits on the Mid-Atlantic Ridge."],
     costs: { stay: 170, move: 55, food: 60, play: 45, other: 20 },
   },
   {
@@ -244,7 +244,7 @@ export const DESTINATIONS: Destination[] = [
     activities: ["Food tours", "Museum days", "Bike rides", "Canal boats"],
     food: ["Tacos al pastor", "Tlacoyos", "Chocolate and churros"],
     travel: "Metro and rideshare. Altitude is real on the first day.",
-    facts: ["The city sits on a high lake basin.", "Each colonia has its own market rhythm."],
+    facts: ["The city sits on a high lake basin.", "Each colonia has its own market rhythm.", "Chapultepec is one of the largest city parks in the Americas."],
     costs: { stay: 75, move: 12, food: 28, play: 20, other: 10 },
   },
 ];

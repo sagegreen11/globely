@@ -1,44 +1,153 @@
 export type Sticker = { id: string; label: string; group: string; svg: string };
 
-function mark(body: string, fill = "#245A78"): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${body.replaceAll("CURRENT", fill)}</svg>`;
+function sticker(id: string, art: string): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" aria-hidden="true">
+    <defs>
+      <filter id="${id}-cut" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="1.4" stdDeviation="1.1" flood-color="#493528" flood-opacity="0.28"/>
+      </filter>
+    </defs>
+    <g filter="url(#${id}-cut)">
+      ${art}
+    </g>
+  </svg>`;
 }
 
 export const STICKERS: Sticker[] = [
-  { id: "shell", label: "Seashell", group: "Coastal", svg: mark(`<path fill="#E8D6B5" stroke="CURRENT" stroke-width="2" d="M32 8c14 8 22 20 20 34-8 10-32 10-40 0C10 28 18 16 32 8z"/><path fill="none" stroke="CURRENT" d="M32 12v34M22 18c4 10 4 20 2 28M42 18c-4 10-4 20-2 28"/>`) },
-  { id: "star", label: "Starfish", group: "Coastal", svg: mark(`<path fill="#D9C29B" stroke="CURRENT" stroke-width="2" d="M32 6l6 16 17 1-13 11 5 16-15-9-15 9 5-16L9 23l17-1z"/>`) },
-  { id: "wave", label: "Waves", group: "Coastal", svg: mark(`<path fill="none" stroke="#4C91B8" stroke-width="3" d="M6 28c6-8 10-8 16 0s10 8 16 0 10-8 16 0"/><path fill="none" stroke="#245A78" stroke-width="3" d="M6 40c6-8 10-8 16 0s10 8 16 0 10-8 16 0"/>`) },
-  { id: "sun", label: "Sun", group: "Coastal", svg: mark(`<circle cx="32" cy="32" r="10" fill="#E8D6B5" stroke="CURRENT" stroke-width="2"/><g stroke="CURRENT" stroke-width="2"><path d="M32 6v8M32 50v8M6 32h8M50 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6"/></g>`) },
-  { id: "cloud", label: "Clouds", group: "Coastal", svg: mark(`<path fill="#E7F1F4" stroke="CURRENT" stroke-width="2" d="M18 40h28a10 10 0 0 0 0-20 12 12 0 0 0-22-4A9 9 0 0 0 18 40z"/>`) },
-  { id: "palm", label: "Palm", group: "Coastal", svg: mark(`<path fill="none" stroke="#245A78" stroke-width="3" d="M32 56c0-16 2-24 2-30"/><path fill="#4C91B8" d="M34 24c-10-2-16-10-16-10 8 2 14 4 16 8 2-8 10-12 16-12 0 0-6 10-16 14zM34 26c8 0 16 4 18 10-8-2-14-4-18-8-2 6-10 10-16 10 4-6 10-10 16-12z"/>`) },
-  { id: "dollar", label: "Sand dollar", group: "Coastal", svg: mark(`<circle cx="32" cy="32" r="18" fill="#FFFDF7" stroke="CURRENT" stroke-width="2"/><path fill="none" stroke="CURRENT" d="M32 16v32M20 24l24 16M20 40l24-16"/>`) },
-  { id: "umbrella", label: "Umbrella", group: "Coastal", svg: mark(`<path fill="#4C91B8" d="M8 32a24 16 0 0 1 48 0H8z"/><path fill="none" stroke="CURRENT" stroke-width="2" d="M32 32v20M28 52h8"/>`) },
-  { id: "glasses", label: "Sunglasses", group: "Coastal", svg: mark(`<rect x="6" y="24" width="22" height="14" rx="4" fill="#245A78"/><rect x="36" y="24" width="22" height="14" rx="4" fill="#245A78"/><path stroke="CURRENT" stroke-width="2" d="M28 30h8"/>`) },
-  { id: "plane", label: "Airplane", group: "Travel", svg: mark(`<path fill="#4C91B8" stroke="CURRENT" stroke-width="1.5" d="M8 34l20-4 8-16 4 2-4 14 16 2 2 4-18 2-6 12-4-1 3-12-21 3z"/>`) },
-  { id: "case", label: "Suitcase", group: "Travel", svg: mark(`<rect x="12" y="20" width="40" height="28" rx="4" fill="#D9C29B" stroke="CURRENT" stroke-width="2"/><path fill="none" stroke="CURRENT" stroke-width="2" d="M24 20v-6h16v6M12 32h40"/>`) },
-  { id: "pass", label: "Boarding pass", group: "Travel", svg: mark(`<rect x="6" y="18" width="52" height="28" rx="3" fill="#FFFDF7" stroke="CURRENT" stroke-width="2"/><path stroke="#4C91B8" stroke-dasharray="3 2" d="M40 18v28"/><path stroke="CURRENT" d="M12 28h20M12 36h14"/>`) },
-  { id: "stamp", label: "Passport stamp", group: "Travel", svg: mark(`<circle cx="32" cy="32" r="18" fill="none" stroke="#245A78" stroke-width="3"/><circle cx="32" cy="32" r="12" fill="none" stroke="#4C91B8" stroke-width="2"/><path stroke="CURRENT" d="M22 32h20"/>`) },
-  { id: "postcard", label: "Postcard", group: "Travel", svg: mark(`<rect x="8" y="16" width="48" height="32" fill="#FFFDF7" stroke="CURRENT" stroke-width="2"/><rect x="12" y="20" width="22" height="16" fill="#A9D5E8"/><path stroke="CURRENT" d="M38 24h12M38 30h10M38 36h12"/>`) },
-  { id: "map", label: "Map", group: "Travel", svg: mark(`<path fill="#C7E3E8" stroke="CURRENT" stroke-width="2" d="M10 16l14-4 16 6 14-4v34l-14 4-16-6-14 4z"/><path fill="none" stroke="#245A78" d="M24 12v34M40 18v34"/>`) },
-  { id: "tag", label: "Luggage tag", group: "Travel", svg: mark(`<path fill="#E8D6B5" stroke="CURRENT" stroke-width="2" d="M18 14h22l10 12-18 24H18z"/><circle cx="28" cy="24" r="3" fill="#245A78"/>`) },
-  { id: "ticket", label: "Ticket", group: "Travel", svg: mark(`<path fill="#FFFDF7" stroke="CURRENT" stroke-width="2" d="M8 22h48v8a4 4 0 0 0 0 8v8H8v-8a4 4 0 0 0 0-8z"/>`) },
-  { id: "spark", label: "Star", group: "Decorative", svg: mark(`<path fill="#4C91B8" d="M32 8l4 14h14l-11 8 4 14-11-8-11 8 4-14-11-8h14z"/>`) },
-  { id: "heart", label: "Heart", group: "Decorative", svg: mark(`<path fill="#4C91B8" d="M32 52S10 38 10 24a10 10 0 0 1 18-6 10 10 0 0 1 18 6c0 14-22 28-14 28z"/>`) },
-  { id: "flower", label: "Flower", group: "Decorative", svg: mark(`<circle cx="32" cy="32" r="6" fill="#E8D6B5"/><g fill="#A9D5E8" stroke="CURRENT"><circle cx="32" cy="18" r="7"/><circle cx="32" cy="46" r="7"/><circle cx="18" cy="32" r="7"/><circle cx="46" cy="32" r="7"/></g>`) },
-  { id: "arrow", label: "Arrow", group: "Decorative", svg: mark(`<path fill="none" stroke="CURRENT" stroke-width="3" d="M10 40c12-18 24-18 40-8"/><path fill="CURRENT" d="M46 24l10 8-12 4z"/>`) },
-  { id: "note", label: "Handwritten note", group: "Decorative", svg: mark(`<rect x="12" y="10" width="40" height="44" fill="#FFFDF7" stroke="CURRENT"/><path stroke="#4C91B8" d="M18 22h28M18 30h22M18 38h26"/>`) },
-  { id: "doodle", label: "Doodle", group: "Decorative", svg: mark(`<path fill="none" stroke="#245A78" stroke-width="2" d="M12 40c8-20 16 8 24-8s12 4 16-6"/>`) },
-  { id: "tape", label: "Tape", group: "Decorative", svg: mark(`<rect x="8" y="24" width="48" height="16" fill="#C7E3E8" opacity="0.9" transform="rotate(-8 32 32)"/>`) },
-  { id: "clip", label: "Paper clip", group: "Decorative", svg: mark(`<path fill="none" stroke="#245A78" stroke-width="3" d="M24 14h12a8 8 0 0 1 0 16H22a10 10 0 0 0 0 20h18"/>`) },
-  { id: "frame", label: "Frame", group: "Decorative", svg: mark(`<rect x="10" y="10" width="44" height="44" fill="none" stroke="#493528" stroke-width="4"/><rect x="16" y="16" width="32" height="32" fill="none" stroke="#D9C29B" stroke-width="2"/>`) },
-  { id: "food", label: "Food", group: "Food", svg: mark(`<ellipse cx="32" cy="36" rx="18" ry="10" fill="#E8D6B5" stroke="CURRENT"/><path fill="#4C91B8" d="M20 30c4-10 20-10 24 0"/>`) },
-  { id: "coffee", label: "Coffee", group: "Food", svg: mark(`<path fill="#FFFDF7" stroke="CURRENT" stroke-width="2" d="M16 22h26v18a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10z"/><path fill="none" stroke="CURRENT" stroke-width="2" d="M42 28h6a6 6 0 0 1 0 12h-6"/>`) },
-  { id: "cream", label: "Ice cream", group: "Food", svg: mark(`<path fill="#A9D5E8" d="M22 28a10 10 0 0 1 20 0z"/><path fill="#D9C29B" d="M24 28l8 26 8-26z"/>`) },
-  { id: "camera", label: "Camera", group: "Food", svg: mark(`<rect x="10" y="20" width="44" height="28" rx="4" fill="#245A78"/><circle cx="32" cy="34" r="8" fill="#E7F1F4"/><rect x="18" y="16" width="10" height="6" fill="#4C91B8"/>`) },
-  { id: "museum", label: "Museum ticket", group: "Food", svg: mark(`<rect x="12" y="14" width="40" height="36" fill="#FFFDF7" stroke="CURRENT" stroke-width="2"/><path stroke="#4C91B8" d="M20 24h24M20 32h18M20 40h22"/>`) },
-  { id: "resto", label: "Restaurant", group: "Food", svg: mark(`<path stroke="CURRENT" stroke-width="2" fill="none" d="M20 12v40M16 12v12a4 4 0 0 0 8 0V12M40 12v16h8V12M44 28v24"/>`) },
+  { id: "shell", label: "Seashell", group: "Coastal", svg: sticker("shell", `
+    <path d="M40 18c14 8 20 20 16 34-10 8-22 8-32 0-4-14 2-26 16-34z" fill="#f3d7b0"/>
+    <path d="M40 22c8 10 10 22 6 32M40 22c-8 10-10 22-6 32M28 34c8 4 16 4 24 0M26 44c9 3 19 3 28 0" fill="none" stroke="#c9846a" stroke-width="1.6"/>
+    <path d="M34 54c4 3 8 3 12 0" fill="none" stroke="#e8b7a2" stroke-width="2"/>`) },
+  { id: "star", label: "Starfish", group: "Coastal", svg: sticker("star", `
+    <path d="M40 16l6 14 15 1-11 10 4 15-14-8-14 8 4-15-11-10 15-1z" fill="#e39a62"/>
+    <circle cx="40" cy="38" r="3" fill="#f6d7b4"/>
+    <circle cx="34" cy="34" r="1.2" fill="#c56b45"/><circle cx="46" cy="34" r="1.2" fill="#c56b45"/>
+    <circle cx="40" cy="46" r="1.2" fill="#c56b45"/>`) },
+  { id: "wave", label: "Waves", group: "Coastal", svg: sticker("wave", `
+    <path d="M16 46c6-10 12-10 18 0s12 10 18 0 10-8 14-2" fill="none" stroke="#4c91b8" stroke-width="4" stroke-linecap="round"/>
+    <path d="M16 56c6-8 12-8 18 0s12 8 18 0 10-6 14-1" fill="none" stroke="#245a78" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="54" cy="30" r="3" fill="#a9d5e8"/>`) },
+  { id: "sun", label: "Sun", group: "Coastal", svg: sticker("sun", `
+    <g stroke="#e0a14a" stroke-width="2.4" stroke-linecap="round">
+      <path d="M40 14v8M40 58v8M14 40h8M58 40h8M22 22l6 6M52 52l6 6M58 22l-6 6M28 52l-6 6"/>
+    </g>
+    <circle cx="40" cy="40" r="12" fill="#f0c36a"/>
+    <circle cx="36" cy="38" r="1.4" fill="#493528"/><circle cx="44" cy="38" r="1.4" fill="#493528"/>
+    <path d="M35 44c3 3 7 3 10 0" fill="none" stroke="#493528" stroke-width="1.4"/>`) },
+  { id: "cloud", label: "Clouds", group: "Coastal", svg: sticker("cloud", `
+    <path d="M24 48h30a10 10 0 0 0 1-20 12 12 0 0 0-22-3 9 9 0 0 0-9 23z" fill="#d7eef4"/>
+    <path d="M28 46h22" stroke="#fff" stroke-width="2" opacity="0.8"/>`) },
+  { id: "palm", label: "Palm", group: "Coastal", svg: sticker("palm", `
+    <path d="M38 62c2-16 4-24 2-32" fill="none" stroke="#8a5a32" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M40 30c-12-2-18-12-16-14 10 4 14 8 16 12 1-10 12-16 20-14-6 8-12 12-20 16z" fill="#3f8f78"/>
+    <path d="M40 32c12 1 18 8 18 14-8-2-14-6-18-10-2 6-10 10-16 8 4-6 10-10 16-12z" fill="#2f6f62"/>`) },
+  { id: "dollar", label: "Sand dollar", group: "Coastal", svg: sticker("dollar", `
+    <circle cx="40" cy="40" r="18" fill="#f7efe2" stroke="#d9c29b" stroke-width="2"/>
+    <path d="M40 24v32M28 32l24 16M28 48l24-16" stroke="#c4a882" stroke-width="1.5"/>
+    <circle cx="40" cy="40" r="4" fill="none" stroke="#c4a882"/>`) },
+  { id: "umbrella", label: "Umbrella", group: "Coastal", svg: sticker("umbrella", `
+    <path d="M16 40a24 16 0 0 1 48 0z" fill="#e27d6a"/>
+    <path d="M16 40a24 16 0 0 1 16-14v14z" fill="#f4efe4"/>
+    <path d="M40 26v2a24 16 0 0 1 24 12h-24z" fill="#4c91b8"/>
+    <path d="M40 40v20" stroke="#493528" stroke-width="2"/>
+    <path d="M36 60h8" stroke="#493528" stroke-width="2"/>`) },
+  { id: "glasses", label: "Sunglasses", group: "Coastal", svg: sticker("glasses", `
+    <rect x="14" y="34" width="22" height="14" rx="6" fill="#245a78"/>
+    <rect x="44" y="34" width="22" height="14" rx="6" fill="#245a78"/>
+    <path d="M36 40h8M14 38h-4M66 38h4" stroke="#493528" stroke-width="2"/>
+    <path d="M18 38h8" stroke="#a9d5e8" stroke-width="2" opacity="0.7"/>`) },
+  { id: "plane", label: "Airplane", group: "Travel", svg: sticker("plane", `
+    <path d="M14 42l24-4 10-16 5 2-6 14 16 3v5l-18 2-6 14-5-1 4-13-24 2z" fill="#f4efe4" stroke="#245a78" stroke-width="1.5"/>
+    <path d="M38 38l8-12" stroke="#4c91b8" stroke-width="2"/>`) },
+  { id: "case", label: "Suitcase", group: "Travel", svg: sticker("case", `
+    <rect x="18" y="28" width="44" height="28" rx="5" fill="#c9846a"/>
+    <rect x="22" y="32" width="36" height="8" rx="2" fill="#e8b7a2"/>
+    <path d="M32 28v-6h16v6" fill="none" stroke="#493528" stroke-width="2"/>
+    <circle cx="40" cy="44" r="2" fill="#fffdf7"/>`) },
+  { id: "pass", label: "Boarding pass", group: "Travel", svg: sticker("pass", `
+    <rect x="12" y="26" width="56" height="28" rx="4" fill="#fff8ea" stroke="#d9c29b"/>
+    <path d="M48 26v28" stroke="#4c91b8" stroke-dasharray="3 2"/>
+    <path d="M18 34h22M18 42h16" stroke="#493528" stroke-width="1.6"/>
+    <text x="52" y="44" font-size="8" fill="#245a78" font-family="serif">12A</text>`) },
+  { id: "stamp", label: "Passport stamp", group: "Travel", svg: sticker("stamp", `
+    <circle cx="40" cy="40" r="18" fill="none" stroke="#b5523a" stroke-width="2.4"/>
+    <circle cx="40" cy="40" r="13" fill="none" stroke="#b5523a" stroke-width="1.2"/>
+    <path d="M30 40h20" stroke="#b5523a" stroke-width="1.6"/>
+    <text x="40" y="36" text-anchor="middle" font-size="9" fill="#b5523a" font-family="serif">ARRIVED</text>`) },
+  { id: "postcard", label: "Postcard", group: "Travel", svg: sticker("postcard", `
+    <rect x="14" y="24" width="52" height="34" fill="#fffdf7" stroke="#d9c29b"/>
+    <rect x="18" y="28" width="22" height="16" fill="#7eb7c9"/>
+    <path d="M18 40l6-6 5 4 6-7 5 9" fill="#f4efe4"/>
+    <path d="M44 32h16M44 38h12M44 46h16" stroke="#c4a882" stroke-width="1.4"/>`) },
+  { id: "map", label: "Map", group: "Travel", svg: sticker("map", `
+    <path d="M16 24l16-4 16 6 16-4v34l-16 4-16-6-16 4z" fill="#e7f1f4" stroke="#245a78"/>
+    <path d="M32 20v34M48 26v34" stroke="#4c91b8"/>
+    <path d="M24 40c8 2 16-4 28 2" fill="none" stroke="#c9846a" stroke-width="1.6"/>`) },
+  { id: "tag", label: "Luggage tag", group: "Travel", svg: sticker("tag", `
+    <path d="M24 22h24l12 12-18 26H24z" fill="#f0d7a8" stroke="#c4a882"/>
+    <circle cx="34" cy="32" r="3" fill="#245a78"/>
+    <path d="M30 42h16M30 48h12" stroke="#493528" stroke-width="1.4"/>`) },
+  { id: "ticket", label: "Ticket", group: "Travel", svg: sticker("ticket", `
+    <path d="M14 30h52v8a5 5 0 0 0 0 10v8H14v-8a5 5 0 0 0 0-10z" fill="#f7efe2" stroke="#c9846a"/>
+    <path d="M40 32v22" stroke="#c9846a" stroke-dasharray="2 2"/>
+    <path d="M20 40h12M48 40h12" stroke="#245a78" stroke-width="1.5"/>`) },
+  { id: "spark", label: "Star", group: "Decorative", svg: sticker("spark", `
+    <path d="M40 16l5 14h15l-12 9 5 15-13-9-13 9 5-15-12-9h15z" fill="#e0b15a"/>
+    <path d="M40 24l2 8h8" fill="none" stroke="#fff4d8" stroke-width="1.4"/>`) },
+  { id: "heart", label: "Heart", group: "Decorative", svg: sticker("heart", `
+    <path d="M40 58S18 44 18 32a10 10 0 0 1 18-6 10 10 0 0 1 18 6c0 12-22 26-14 26z" fill="#d36b6b"/>
+    <path d="M28 32c2-4 6-4 8 0" fill="none" stroke="#f6d0d0" stroke-width="2"/>`) },
+  { id: "flower", label: "Flower", group: "Decorative", svg: sticker("flower", `
+    <circle cx="40" cy="28" r="8" fill="#f2c1c8"/><circle cx="52" cy="38" r="8" fill="#f2c1c8"/>
+    <circle cx="46" cy="52" r="8" fill="#f2c1c8"/><circle cx="34" cy="52" r="8" fill="#f2c1c8"/>
+    <circle cx="28" cy="38" r="8" fill="#f2c1c8"/><circle cx="40" cy="40" r="6" fill="#e0b15a"/>`) },
+  { id: "arrow", label: "Arrow", group: "Decorative", svg: sticker("arrow", `
+    <path d="M18 50c12-18 24-16 38-6" fill="none" stroke="#245a78" stroke-width="3" stroke-linecap="round"/>
+    <path d="M50 36l12 8-14 4z" fill="#245a78"/>`) },
+  { id: "note", label: "Handwritten note", group: "Decorative", svg: sticker("note", `
+    <path d="M22 18h32l6 8v36H22z" fill="#fff8ea" stroke="#e0d2b8"/>
+    <path d="M54 18v8h6" fill="#f0e2c8"/>
+    <path d="M28 34h24M28 42h20M28 50h22" stroke="#4c91b8" stroke-width="1.5"/>`) },
+  { id: "doodle", label: "Doodle", group: "Decorative", svg: sticker("doodle", `
+    <path d="M18 48c8-18 14 8 24-6s12 6 20-8" fill="none" stroke="#245a78" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="58" cy="30" r="2" fill="#e0b15a"/>`) },
+  { id: "tape", label: "Tape", group: "Decorative", svg: sticker("tape", `
+    <path d="M14 34h52l-4 16H18z" fill="#c7e3e8" opacity="0.95"/>
+    <path d="M18 38h40M20 44h36" stroke="#fff" stroke-width="1.2" opacity="0.7"/>`) },
+  { id: "clip", label: "Paper clip", group: "Decorative", svg: sticker("clip", `
+    <path d="M32 20h12a8 8 0 0 1 0 16H30a10 10 0 0 0 0 20h18" fill="none" stroke="#8aa0ad" stroke-width="3.2" stroke-linecap="round"/>`) },
+  { id: "frame", label: "Frame", group: "Decorative", svg: sticker("frame", `
+    <rect x="18" y="18" width="44" height="44" fill="#fffdf7" stroke="#c4a882" stroke-width="4"/>
+    <rect x="26" y="26" width="28" height="28" fill="#d7eef4"/>`) },
+  { id: "food", label: "Food", group: "Food & activity", svg: sticker("food", `
+    <ellipse cx="40" cy="46" rx="20" ry="10" fill="#f4efe4" stroke="#d9c29b"/>
+    <path d="M26 42c4-12 24-12 28 0" fill="#e27d6a"/>
+    <circle cx="34" cy="40" r="2" fill="#f0c36a"/><circle cx="44" cy="38" r="2" fill="#3f8f78"/>`) },
+  { id: "coffee", label: "Coffee", group: "Food & activity", svg: sticker("coffee", `
+    <path d="M22 30h30v16a12 12 0 0 1-12 12H34a12 12 0 0 1-12-12z" fill="#fffdf7" stroke="#c4a882" stroke-width="2"/>
+    <path d="M52 36h6a6 6 0 0 1 0 12h-6" fill="none" stroke="#c4a882" stroke-width="2"/>
+    <path d="M30 28c2-6 6-6 8 0M40 26c2-6 6-6 8 0" fill="none" stroke="#a9d5e8" stroke-width="1.6"/>
+    <ellipse cx="37" cy="40" rx="10" ry="4" fill="#8a5a32"/>`) },
+  { id: "cream", label: "Ice cream", group: "Food & activity", svg: sticker("cream", `
+    <circle cx="40" cy="30" r="12" fill="#f2c1c8"/>
+    <circle cx="32" cy="34" r="8" fill="#f7efe2"/>
+    <path d="M30 40l10 24 10-24z" fill="#e0b15a"/>
+    <path d="M34 46h12" stroke="#c9846a"/>`) },
+  { id: "camera", label: "Camera", group: "Food & activity", svg: sticker("camera", `
+    <rect x="16" y="28" width="48" height="28" rx="5" fill="#245a78"/>
+    <circle cx="40" cy="42" r="9" fill="#d7eef4"/>
+    <circle cx="40" cy="42" r="5" fill="#4c91b8"/>
+    <rect x="24" y="22" width="12" height="8" rx="2" fill="#4c91b8"/>
+    <circle cx="56" cy="34" r="2" fill="#e0b15a"/>`) },
+  { id: "museum", label: "Museum ticket", group: "Food & activity", svg: sticker("museum", `
+    <rect x="18" y="20" width="44" height="40" rx="3" fill="#fff8ea" stroke="#c4a882"/>
+    <path d="M26 32h28M26 40h22M26 48h26" stroke="#4c91b8" stroke-width="1.6"/>
+    <circle cx="50" cy="28" r="4" fill="#e0b15a"/>`) },
+  { id: "resto", label: "Restaurant", group: "Food & activity", svg: sticker("resto", `
+    <path d="M28 20v40M24 20v12a4 4 0 0 0 8 0V20" fill="none" stroke="#493528" stroke-width="2.2"/>
+    <path d="M50 20v18h8V20M54 38v22" fill="none" stroke="#493528" stroke-width="2.2"/>`) },
 ];
 
 export function stickerById(id: string): Sticker | undefined {
-  return STICKERS.find((sticker) => sticker.id === id);
+  return STICKERS.find((item) => item.id === id);
 }
