@@ -43,6 +43,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (!active) return;
       setSession(data.session);
       setLoading(false);
+    }).catch(() => {
+      if (!active) return;
+      setSession(null);
+      setLoading(false);
     });
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);

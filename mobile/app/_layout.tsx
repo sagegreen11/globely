@@ -14,7 +14,7 @@ export { ErrorBoundary } from "expo-router";
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export const unstable_settings = {
-  anchor: "setup",
+  anchor: "index",
 };
 
 export default function RootLayout() {
@@ -64,7 +64,7 @@ function RootNavigator() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
-      <Stack.Protected guard={!configured}>
+      <Stack.Protected guard={!configured} redirectTo="index">
         <Stack.Screen name="setup" />
       </Stack.Protected>
       <Stack.Screen name="auth/callback" />
