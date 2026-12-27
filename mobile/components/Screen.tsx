@@ -1,13 +1,15 @@
 import { type ReactNode } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-const colors = {
-  cloud: "#f7fbfc",
-  ocean: "#1b3a4b",
-  teal: "#2f6f78",
-  ink: "#24343c",
-};
+import { colors, fonts } from "@/theme";
 
 export function Screen({
   kicker,
@@ -23,23 +25,46 @@ export function Screen({
 
   return (
     <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
-      <ScrollView contentContainerStyle={[styles.content, tablet && styles.contentTablet]}>
-        <Text style={styles.kicker}>{kicker}</Text>
-        <Text style={[styles.title, tablet && styles.titleTablet]}>{title}</Text>
-        <View style={tablet ? styles.panelTablet : undefined}>{children}</View>
-      </ScrollView>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[styles.content, tablet && styles.contentTablet]}
+        >
+          <View style={tablet ? styles.columnTablet : styles.column}>
+            <Text style={styles.kicker}>{kicker}</Text>
+            <Text style={[styles.title, tablet && styles.titleTablet]}>{title}</Text>
+            <View style={styles.body}>{children}</View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.cloud },
-  content: { paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
-  contentTablet: { paddingHorizontal: 48, maxWidth: 980, width: "100%", alignSelf: "center" },
-  kicker: { marginTop: 12, color: colors.teal, letterSpacing: 1.2, textTransform: "uppercase", fontSize: 12 },
-  title: { color: colors.ocean, fontSize: 32, lineHeight: 36, fontWeight: "700" },
-  titleTablet: { fontSize: 42, lineHeight: 46 },
-  panelTablet: { maxWidth: 720 },
+  flex: { flex: 1 },
+  safe: { flex: 1, backgroundColor: colors.mist },
+  content: { paddingHorizontal: 20, paddingBottom: 40 },
+  contentTablet: { paddingHorizontal: 48, alignItems: "center" },
+  column: { width: "100%", gap: 10 },
+  columnTablet: { width: "100%", maxWidth: 640, gap: 10 },
+  kicker: {
+    marginTop: 16,
+    color: colors.deep,
+    letterSpacing: 1.6,
+    textTransform: "uppercase",
+    fontSize: 12,
+    fontFamily: fonts.sansMedium,
+  },
+  title: {
+    color: colors.ink,
+    fontSize: 36,
+    lineHeight: 40,
+    fontFamily: fonts.display,
+    letterSpacing: -0.6,
+  },
+  titleTablet: { fontSize: 48, lineHeight: 52 },
+  body: { gap: 14, marginTop: 8 },
 });
 
 export const palette = colors;
