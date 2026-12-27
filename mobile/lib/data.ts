@@ -12,6 +12,8 @@ import {
   normalizeCategory,
   type Preferences,
 } from "@globe/shared";
+import { emitBadgeAwarded } from "./badgeEvents";
+import { mergeBadgeRows, type BadgeCatalogRow, type BadgeView, type EarnedBadgeRow } from "./badges";
 import { dataErrorMessage } from "./errors";
 import { inviteCode, newId, starterScrapObjects } from "./ids";
 import { supabase } from "./supabase";
@@ -112,7 +114,11 @@ export async function createTrip(userId: string, name: string, description: stri
     updated_by: userId,
   });
   if (page.error) fail(page.error);
-  await awardBadge("trip-created", createdId);
+  try {
+    await awardBadge("trip-created", createdId);
+  } catch {
+    // The trip row is saved. You and the next foreground reload can award from that activity.
+  }
   return createdId;
 }
 
@@ -123,7 +129,11 @@ export async function joinTrip(code: string): Promise<string> {
   if (joined.error) fail(joined.error);
   const id = String(joined.data ?? "");
   if (!id) throw new Error("No group matches that code.");
-  await awardBadge("trip-joined", id);
+  try {
+    await awardBadge("trip-joined", id);
+  } catch {
+    // Membership is saved. You and the next foreground reload can award from that activity.
+  }
   return id;
 }
 
@@ -139,7 +149,12 @@ export async function notifyTrip(groupId: string, kind: string, body: string) {
 }
 
 export async function awardBadge(slug: string, groupId?: string | null) {
-  await client().rpc("award_badge", { badge_slug: slug, target_group: groupId ?? null });
+  const result = await client().rpc("award_badge", { badge_slug: slug, target_group: groupId ?? null });
+  if (result.error) fail(result.error);
+  // The tightened function returns true only for a newly inserted row.
+  // The earlier void function returns null after a successful insert.
+  if (result.data === true || result.data == null) emitBadgeAwarded(slug);
+  return result.data === true;
 }
 
 export async function loadTrip(groupId: string, userId: string) {
@@ -265,16 +280,114 @@ export async function markNotificationsRead(userId: string) {
   if (result.error) fail(result.error);
 }
 
-export async function listBadges(userId: string) {
+async function countExact(
+  table: string,
+  match: Record<string, string | boolean>,
+): Promise<number> {
+  let query = client().from(table).select("id", { count: "exact", head: true });
+  for (const [column, value] of Object.entries(match)) {
+    query = query.eq(column, value);
+  }
+  const result = await query;
+  if (result.error) fail(result.error);
+  return result.count ?? 0;
+}
+
+async function countJoinedTrips(userId: string): Promise<number> {
+  const result = await client()
+    .from("group_members")
+    .select("group_id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("role", "member");
+  if (result.error) fail(result.error);
+  return result.count ?? 0;
+}
+
+async function countPollVotes(userId: string): Promise<number> {
+  const result = await client()
+    .from("poll_votes")
+    .select("poll_id", { count: "exact", head: true })
+    .eq("voter_id", userId);
+  if (result.error) fail(result.error);
+  return result.count ?? 0;
+}
+
+async function countCompletedStamps(userId: string): Promise<number> {
+  const memberships = await client().from("group_members").select("group_id").eq("user_id", userId);
+  if (memberships.error) fail(memberships.error);
+  const ids = (memberships.data ?? []).map((row) => row.group_id as string);
+  if (ids.length === 0) return 0;
+  const result = await client()
+    .from("trip_stamps")
+    .select("id", { count: "exact", head: true })
+    .in("group_id", ids)
+    .eq("stamped", true);
+  if (result.error) fail(result.error);
+  return result.count ?? 0;
+}
+
+export async function countBadgeActivity(userId: string): Promise<Record<string, number>> {
+  const [created, joined, votes, stops, expenses, photos, stamps] = await Promise.all([
+    countExact("groups", { creator_id: userId }),
+    countJoinedTrips(userId),
+    countPollVotes(userId),
+    countExact("itinerary_items", { created_by: userId }),
+    countExact("expenses", { created_by: userId }),
+    countExact("gallery_photos", { created_by: userId }),
+    countCompletedStamps(userId),
+  ]);
+  return {
+    "trip-created": created,
+    "trip-joined": joined,
+    "poll-vote": votes,
+    "itinerary-stop": stops,
+    "expense-logged": expenses,
+    "gallery-photo": photos,
+    "trip-stamp": stamps,
+  };
+}
+
+async function readEarnedBadges(userId: string): Promise<EarnedBadgeRow[]> {
   const earned = await client().from("user_badges").select("badge_id, earned_at, group_id").eq("user_id", userId);
   if (earned.error) fail(earned.error);
+  return (earned.data ?? []).map((row) => ({
+    badge_id: row.badge_id as string,
+    earned_at: (row.earned_at as string | null) ?? null,
+    group_id: (row.group_id as string | null) ?? null,
+  }));
+}
+
+async function readBadgeCatalog(): Promise<BadgeCatalogRow[]> {
   const badges = await client().from("badges").select("id, slug, title, description, icon");
   if (badges.error) fail(badges.error);
-  const earnedIds = new Set((earned.data ?? []).map((row) => row.badge_id as string));
   return (badges.data ?? []).map((badge) => ({
-    ...badge,
-    earned: earnedIds.has(badge.id as string),
+    id: badge.id as string,
+    slug: badge.slug as string,
+    title: badge.title as string,
+    description: badge.description as string,
+    icon: badge.icon as string,
   }));
+}
+
+export async function listBadges(userId: string): Promise<BadgeView[]> {
+  const [earned, catalog, counts] = await Promise.all([
+    readEarnedBadges(userId),
+    readBadgeCatalog(),
+    countBadgeActivity(userId),
+  ]);
+  const earnedIds = new Set(earned.map((row) => row.badge_id));
+  const missing = catalog.filter((badge) => !earnedIds.has(badge.id) && (counts[badge.slug] ?? 0) > 0);
+  if (missing.length > 0) {
+    for (const badge of missing) {
+      try {
+        await awardBadge(badge.slug, null);
+      } catch {
+        // Keep the stored rows. A slug alone still cannot collect a badge after the activity check.
+      }
+    }
+    return mergeBadgeRows(catalog, await readEarnedBadges(userId), counts);
+  }
+  return mergeBadgeRows(catalog, earned, counts);
 }
 
 export { CATEGORIES, balances, customSplitsMatch, equalSplit, isUsername, money, normalizeCategory, newId };

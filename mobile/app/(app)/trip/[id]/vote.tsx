@@ -105,7 +105,11 @@ export default function VoteScreen() {
       : await supabase.from("poll_votes").insert({ poll_id: pollId, option_id: optionId, voter_id: userId });
     if (result.error) setNotice(dataErrorMessage(result.error));
     else {
-      await awardBadge("poll-vote", id);
+      try {
+        await awardBadge("poll-vote", id);
+      } catch (err) {
+        setNotice(dataErrorMessage(err));
+      }
       await polls.reload();
     }
   }

@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
-import { Link } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useFocusEffect } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import { isUsername } from "@globe/shared";
 import { Screen } from "@/components/Screen";
 import { Button, Copy, Field, Notice, Photo } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
-import { listBadges, listTrips } from "@/lib/data";
+import { badgeProgressLine, earnedStatusLine } from "@/lib/badges";
+import { useBadges } from "@/lib/badge-state";
+import { listTrips } from "@/lib/data";
 import { dataErrorMessage } from "@/lib/errors";
 import { pickPhoto, signedPhotoUrl, uploadPickedPhoto } from "@/lib/photos";
 import { useProfile } from "@/lib/profile";
@@ -18,7 +20,7 @@ export default function YouScreen() {
   const { profile, error, save, refresh } = useProfile();
   const userId = session?.user.id ?? "";
   const trips = useLoad(() => (userId ? listTrips(userId) : Promise.resolve([])), [userId]);
-  const badges = useLoad(() => (userId ? listBadges(userId) : Promise.resolve([])), [userId]);
+  const badges = useBadges();
   const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
@@ -33,6 +35,12 @@ export default function YouScreen() {
     setBio(profile.bio);
     signedPhotoUrl(profile.photo_id).then(setPhoto).catch(() => setPhoto(null));
   }, [profile]);
+
+  useFocusEffect(
+    useCallback(() => {
+      badges.reload().catch(() => undefined);
+    }, [badges.reload]),
+  );
 
   async function onSave() {
     if (!isUsername(username.trim().toLowerCase())) {
@@ -85,8 +93,13 @@ export default function YouScreen() {
       <View style={styles.card}>
         <Text style={styles.heading}>Badges</Text>
         {badges.error ? <Notice tone="error">{badges.error}</Notice> : null}
-        {badges.data?.map((badge) => (
-          <Copy key={String(badge.id)}>{badge.earned ? "Earned" : "Still open"} · {String(badge.title)}</Copy>
+        {badges.badges.map((badge) => (
+          <View key={badge.id} style={styles.badge}>
+            <Copy>{badge.title}</Copy>
+            <Copy>{earnedStatusLine(badge.earned, badge.earned_at)}</Copy>
+            <Copy>{badge.description}</Copy>
+            {!badge.earned ? <Copy>{badgeProgressLine(badge.slug, badge.activity_count) ?? ""}</Copy> : null}
+          </View>
         ))}
       </View>
       <View style={styles.card}>
@@ -104,6 +117,7 @@ export default function YouScreen() {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.cloud, padding: 14, gap: 8 },
+  badge: { gap: 2, paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.glass },
   heading: { color: colors.ink, fontFamily: fonts.display, fontSize: 24 },
   link: { color: colors.deep, fontFamily: fonts.sansMedium, fontSize: 16 },
 });
