@@ -1,15 +1,37 @@
+import { useEffect } from "react";
+import { Fraunces_600SemiBold } from "@expo-google-fonts/fraunces";
+import { Outfit_400Regular, Outfit_600SemiBold } from "@expo-google-fonts/outfit";
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, View } from "react-native";
 import { SessionProvider, useSession } from "@/lib/session";
+import { colors } from "@/theme";
 
 export { ErrorBoundary } from "expo-router";
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export const unstable_settings = {
   anchor: "setup",
 };
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    Fraunces_600SemiBold,
+    Outfit_400Regular,
+    Outfit_600SemiBold,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded) SplashScreen.hideAsync().catch(() => {});
+  }, [fontsLoaded]);
+
+  if (!fontsLoaded) {
+    return <View style={{ flex: 1, backgroundColor: colors.mist }} />;
+  }
+
   return (
     <SessionProvider>
       <StatusBar style="dark" />
@@ -19,25 +41,28 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { configured, loading, session } = useSession();
+  const { configured, loading, session, verified, passwordRecovery } = useSession();
+  const signedIn = configured && !!session && verified && !passwordRecovery;
 
   if (loading) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#f7fbfc" }}>
-        <ActivityIndicator color="#1b3a4b" />
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.mist }}>
+        <ActivityIndicator color={colors.ink} />
       </View>
     );
   }
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
       <Stack.Protected guard={!configured}>
         <Stack.Screen name="setup" />
       </Stack.Protected>
-      <Stack.Protected guard={configured && !session}>
+      <Stack.Screen name="auth/callback" />
+      <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
-      <Stack.Protected guard={configured && !!session}>
+      <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
     </Stack>
