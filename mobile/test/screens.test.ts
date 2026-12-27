@@ -33,6 +33,7 @@ test("schema and storage errors name the SQL Sage must apply", () => {
 test("signed-in screens are real Globe surfaces, not placeholders", () => {
   const files = walk(appRoot);
   const source = files.map((file) => readFileSync(file, "utf8")).join("\n");
+  assert.match(source, /Welcome to Globe/);
   assert.match(source, /Places worth keeping/);
   assert.match(source, /Trips in progress/);
   assert.match(source, /What the group left for you/);

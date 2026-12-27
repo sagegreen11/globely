@@ -48,4 +48,4 @@ Apply these in the Supabase SQL editor before signing in, in order:
 
 In the Supabase Auth URL settings, allow the redirect `globe://auth/callback` and the Expo Go URL printed by `npx expo start` with the path `/--/auth/callback`.
 
-After sign-in, the phone app opens Home, Places, Trips, Notes, and You, plus the trip journal. Shared trip math and catalogs live in `packages/shared`. Photo upload uses the `trip-photos` bucket. Do not put a service role key in the app.
+After sign-in, a new phone account opens a skippable onboarding sequence: welcome, display name and username, optional photo, optional short description, optional preferences, then optional create or join a trip. Each saved field writes to the existing `profiles` table. Skip sets `onboarded` so the account can reach Home, Places, Trips, Notes, and You. Shared trip math and catalogs live in `packages/shared`. Photo upload uses the `trip-photos` bucket. Do not put a service role key in the app.

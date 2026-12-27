@@ -1,5 +1,5 @@
 import { SymbolView } from "expo-symbols";
-import { Tabs, useRouter } from "expo-router";
+import { Tabs, usePathname, useRouter } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator, View, useWindowDimensions } from "react-native";
 import { useClientOnlyValue } from "@/components/useClientOnlyValue";
@@ -16,14 +16,17 @@ export default function AppLayout() {
 
 function AppTabs() {
   const router = useRouter();
+  const pathname = usePathname();
   const { width } = useWindowDimensions();
   const tablet = width >= 768;
   const { profile, loading } = useProfile();
   const headerShown = useClientOnlyValue(false, true);
 
   useEffect(() => {
-    if (!loading && profile && !profile.onboarded) router.replace("/onboarding");
-  }, [loading, profile, router]);
+    if (!loading && profile && !profile.onboarded && pathname !== "/onboarding") {
+      router.replace("/onboarding");
+    }
+  }, [loading, pathname, profile, router]);
 
   if (loading) {
     return (
@@ -91,7 +94,7 @@ function AppTabs() {
         }}
       />
       <Tabs.Screen name="place/[id]" options={{ href: null, title: "Place" }} />
-      <Tabs.Screen name="onboarding" options={{ href: null, title: "Preferences" }} />
+      <Tabs.Screen name="onboarding" options={{ href: null, title: "Onboarding" }} />
       <Tabs.Screen name="new-trip" options={{ href: null, title: "New trip" }} />
       <Tabs.Screen name="trip" options={{ href: null, title: "Trip" }} />
     </Tabs>
