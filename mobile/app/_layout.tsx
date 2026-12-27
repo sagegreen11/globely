@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Fraunces_600SemiBold } from "@expo-google-fonts/fraunces";
 import { Outfit_400Regular, Outfit_600SemiBold } from "@expo-google-fonts/outfit";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, usePathname, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, View } from "react-native";
@@ -41,8 +41,17 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
+  const router = useRouter();
+  const pathname = usePathname();
   const { configured, loading, session, verified, passwordRecovery } = useSession();
   const signedIn = configured && !!session && verified && !passwordRecovery;
+
+  useEffect(() => {
+    if (loading || signedIn) return;
+    if (pathname === "/places" || pathname === "/trips" || pathname === "/you") {
+      router.replace(configured ? "/(auth)" : "/setup");
+    }
+  }, [configured, loading, pathname, router, signedIn]);
 
   if (loading) {
     return (

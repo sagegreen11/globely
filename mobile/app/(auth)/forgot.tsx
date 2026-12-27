@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AuthButton, AuthCopy, AuthField, AuthLink, AuthNotice } from "@/components/AuthControls";
 import { Screen } from "@/components/Screen";
 import { authRedirectUrl } from "@/lib/auth-redirect";
-import { authErrorMessage, normalizeEmail, SUPABASE_SETUP_MESSAGE, validateEmail } from "@/lib/auth";
+import { authErrorMessage, normalizeEmail, SUPABASE_NOT_SENT_MESSAGE, SUPABASE_SETUP_MESSAGE, validateEmail } from "@/lib/auth";
 import { useSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 
@@ -21,7 +21,7 @@ export default function ForgotPasswordScreen() {
     setSent(false);
     if (nextError) return;
     if (!configured || !supabase) {
-      setNotice(SUPABASE_SETUP_MESSAGE);
+      setNotice(SUPABASE_NOT_SENT_MESSAGE);
       return;
     }
 

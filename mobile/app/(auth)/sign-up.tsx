@@ -7,6 +7,7 @@ import {
   authErrorMessage,
   hasErrors,
   normalizeEmail,
+  SUPABASE_NOT_SENT_MESSAGE,
   SUPABASE_SETUP_MESSAGE,
   validateSignUp,
 } from "@/lib/auth";
@@ -29,7 +30,7 @@ export default function SignUpScreen() {
     setNotice(null);
     if (hasErrors(nextErrors)) return;
     if (!configured || !supabase) {
-      setNotice(SUPABASE_SETUP_MESSAGE);
+      setNotice(SUPABASE_NOT_SENT_MESSAGE);
       return;
     }
 

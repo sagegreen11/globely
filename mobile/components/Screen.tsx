@@ -30,9 +30,11 @@ export function Screen({
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.content, tablet && styles.contentTablet]}
         >
-          <Text style={styles.kicker}>{kicker}</Text>
-          <Text style={[styles.title, tablet && styles.titleTablet]}>{title}</Text>
-          <View style={[styles.body, tablet && styles.panelTablet]}>{children}</View>
+          <View style={tablet ? styles.columnTablet : styles.column}>
+            <Text style={styles.kicker}>{kicker}</Text>
+            <Text style={[styles.title, tablet && styles.titleTablet]}>{title}</Text>
+            <View style={styles.body}>{children}</View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -42,8 +44,10 @@ export function Screen({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   safe: { flex: 1, backgroundColor: colors.mist },
-  content: { paddingHorizontal: 20, paddingBottom: 40, gap: 10 },
-  contentTablet: { paddingHorizontal: 48, maxWidth: 980, width: "100%", alignSelf: "center" },
+  content: { paddingHorizontal: 20, paddingBottom: 40 },
+  contentTablet: { paddingHorizontal: 48, alignItems: "center" },
+  column: { width: "100%", gap: 10 },
+  columnTablet: { width: "100%", maxWidth: 640, gap: 10 },
   kicker: {
     marginTop: 16,
     color: colors.deep,
@@ -61,7 +65,6 @@ const styles = StyleSheet.create({
   },
   titleTablet: { fontSize: 48, lineHeight: 52 },
   body: { gap: 14, marginTop: 8 },
-  panelTablet: { maxWidth: 560 },
 });
 
 export const palette = colors;

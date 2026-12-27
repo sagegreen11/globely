@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "expo-router";
 import { AuthButton, AuthCopy, AuthField, AuthLink, AuthNotice } from "@/components/AuthControls";
 import { Screen } from "@/components/Screen";
-import { authErrorMessage, hasErrors, normalizeEmail, SUPABASE_SETUP_MESSAGE, validateSignIn } from "@/lib/auth";
+import { authErrorMessage, hasErrors, normalizeEmail, SUPABASE_NOT_SENT_MESSAGE, SUPABASE_SETUP_MESSAGE, validateSignIn } from "@/lib/auth";
 import { useSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 
@@ -21,7 +21,7 @@ export default function SignInScreen() {
     setNotice(null);
     if (hasErrors(nextErrors)) return;
     if (!configured || !supabase) {
-      setNotice(SUPABASE_SETUP_MESSAGE);
+      setNotice(SUPABASE_NOT_SENT_MESSAGE);
       return;
     }
 

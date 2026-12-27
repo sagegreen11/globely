@@ -71,6 +71,8 @@ export function hasErrors(errors: Record<string, string | undefined>): boolean {
 export const SUPABASE_SETUP_MESSAGE =
   "Supabase is not connected. Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY, then restart Expo.";
 
+export const SUPABASE_NOT_SENT_MESSAGE = "Supabase is not connected, so this form was not sent.";
+
 export function authErrorMessage(error: unknown): string {
   const raw = readErrorText(error);
   const text = raw.toLowerCase();
