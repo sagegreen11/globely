@@ -41,6 +41,11 @@ Web preview, which does not use Expo Go:
 npx expo start --web
 ```
 
-Apply `supabase/migrations/20261226120000_globe_schema.sql` in the Supabase project before signing in. In the Supabase Auth URL settings, allow the redirect `globe://auth/callback` and the Expo Go URL printed by `npx expo start` with the path `/--/auth/callback`.
+Apply these in the Supabase SQL editor before signing in, in order:
 
-Shared trip math and catalogs live in `packages/shared`.
+1. `supabase/migrations/20261226120000_globe_schema.sql` — tables, row-level security, badges, and the private `trip-photos` bucket.
+2. `supabase/migrations/20261227040000_mobile_client_rpcs.sql` — join by invite code, group notifications, and badge awards.
+
+In the Supabase Auth URL settings, allow the redirect `globe://auth/callback` and the Expo Go URL printed by `npx expo start` with the path `/--/auth/callback`.
+
+After sign-in, the phone app opens Home, Places, Trips, Notes, and You, plus the trip journal. Shared trip math and catalogs live in `packages/shared`. Photo upload uses the `trip-photos` bucket. Do not put a service role key in the app.
