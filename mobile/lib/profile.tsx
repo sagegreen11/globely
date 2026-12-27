@@ -108,7 +108,12 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         updated_at: new Date().toISOString(),
       };
       const result = await supabase.from("profiles").update(update).eq("id", session.user.id);
-      if (result.error) return dataErrorMessage(result.error);
+      if (result.error) {
+        if (/username|duplicate|unique/i.test(result.error.message)) {
+          return "That username is already taken. Choose another, or skip to keep the current one.";
+        }
+        return dataErrorMessage(result.error);
+      }
       await refresh();
       return null;
     },

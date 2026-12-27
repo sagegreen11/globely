@@ -80,7 +80,7 @@ export default function YouScreen() {
       <View style={styles.card}>
         <Text style={styles.heading}>Travel preferences</Text>
         <Copy>{profile ? JSON.stringify(profile.preferences, null, 2) : "Preferences load with the profile."}</Copy>
-        <Link href="/onboarding"><Text style={styles.link}>Revisit the quiz</Text></Link>
+        <Link href="/onboarding"><Text style={styles.link}>Update preferences</Text></Link>
       </View>
       <View style={styles.card}>
         <Text style={styles.heading}>Badges</Text>
