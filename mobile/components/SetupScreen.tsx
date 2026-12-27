@@ -15,7 +15,7 @@ export default function SetupScreen() {
         Copy mobile/.env.example to mobile/.env, add those two values from the Supabase project, and restart Expo. Do not put a service role key in the app.
       </AuthCopy>
       <AuthCopy>
-        Apply supabase/migrations/20261226120000_globe_schema.sql in that project before signing in. Desktop Globe still uses its current host sign-in. Phone accounts stay separate until a later bridge.
+        Apply supabase/migrations/20261226120000_globe_schema.sql, then supabase/migrations/20261227040000_mobile_client_rpcs.sql, in that project before signing in. The first file also creates the private trip-photos bucket. Desktop Globe still uses its current host sign-in. Phone accounts stay separate until a later bridge.
       </AuthCopy>
       <AuthLink href="/(auth)">Open the account forms</AuthLink>
     </Screen>

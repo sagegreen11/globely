@@ -1,13 +1,17 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { Caveat_500Medium } from "@expo-google-fonts/caveat";
 import { Fraunces_600SemiBold } from "@expo-google-fonts/fraunces";
 import { Outfit_400Regular, Outfit_600SemiBold } from "@expo-google-fonts/outfit";
 import { useFonts } from "expo-font";
-import { Stack, usePathname, useRouter } from "expo-router";
+import { Stack, usePathname, useRouter, type Href } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, View } from "react-native";
+import { captureLaunchPath, isSignedInPath, signedInDestination } from "@/lib/launchPath";
 import { SessionProvider, useSession } from "@/lib/session";
 import { colors } from "@/theme";
+
+captureLaunchPath();
 
 export { ErrorBoundary } from "expo-router";
 
@@ -19,6 +23,7 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
+    Caveat_500Medium,
     Fraunces_600SemiBold,
     Outfit_400Regular,
     Outfit_600SemiBold,
@@ -45,13 +50,23 @@ function RootNavigator() {
   const pathname = usePathname();
   const { configured, loading, session, verified, passwordRecovery } = useSession();
   const signedIn = configured && !!session && verified && !passwordRecovery;
+  const restored = useRef(false);
 
   useEffect(() => {
     if (loading || signedIn) return;
-    if (pathname === "/places" || pathname === "/trips" || pathname === "/you") {
+    if (isSignedInPath(pathname)) {
       router.replace(configured ? "/(auth)" : "/setup");
     }
   }, [configured, loading, pathname, router, signedIn]);
+
+  useEffect(() => {
+    if (loading || !signedIn || restored.current) return;
+    restored.current = true;
+    const destination = signedInDestination();
+    if (destination !== "/(app)" && pathname !== destination) {
+      router.replace(destination as Href);
+    }
+  }, [loading, pathname, router, signedIn]);
 
   if (loading) {
     return (

@@ -2,6 +2,7 @@ export const fonts = {
   display: "Fraunces_600SemiBold",
   sans: "Outfit_400Regular",
   sansMedium: "Outfit_600SemiBold",
+  hand: "Caveat_500Medium",
 };
 
 export const colors = {

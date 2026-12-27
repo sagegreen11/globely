@@ -33,6 +33,21 @@
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
+      ],
+      "expo-image",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Globe uses your photos for trip galleries, journals, and the scrapbook.",
+          "cameraPermission": "Globe uses the camera to add trip photographs."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Globe uses your location only when you share it with the trip."
+        }
       ]
     ],
     "experiments": {

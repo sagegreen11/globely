@@ -1,11 +1,37 @@
 import { SymbolView } from "expo-symbols";
-import { Tabs } from "expo-router";
-import { useWindowDimensions } from "react-native";
+import { Tabs, useRouter } from "expo-router";
+import { useEffect } from "react";
+import { ActivityIndicator, View, useWindowDimensions } from "react-native";
 import { useClientOnlyValue } from "@/components/useClientOnlyValue";
+import { ProfileProvider, useProfile } from "@/lib/profile";
+import { colors } from "@/theme";
 
-export default function AppTabs() {
+export default function AppLayout() {
+  return (
+    <ProfileProvider>
+      <AppTabs />
+    </ProfileProvider>
+  );
+}
+
+function AppTabs() {
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const tablet = width >= 768;
+  const { profile, loading } = useProfile();
+  const headerShown = useClientOnlyValue(false, true);
+
+  useEffect(() => {
+    if (!loading && profile && !profile.onboarded) router.replace("/onboarding");
+  }, [loading, profile, router]);
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.mist }}>
+        <ActivityIndicator color={colors.ink} />
+      </View>
+    );
+  }
 
   return (
     <Tabs
@@ -14,7 +40,7 @@ export default function AppTabs() {
         tabBarInactiveTintColor: "#7a9098",
         tabBarStyle: { backgroundColor: "#f7fbfc", height: tablet ? 72 : 64 },
         tabBarLabelStyle: { fontSize: tablet ? 14 : 12 },
-        headerShown: useClientOnlyValue(false, true),
+        headerShown,
         headerStyle: { backgroundColor: "#f7fbfc" },
         headerTintColor: "#1b3a4b",
       }}
@@ -47,6 +73,15 @@ export default function AppTabs() {
         }}
       />
       <Tabs.Screen
+        name="notes"
+        options={{
+          title: "Notes",
+          tabBarIcon: ({ color }) => (
+            <SymbolView name={{ ios: "note.text", android: "notes", web: "notes" }} tintColor={color} size={tablet ? 28 : 24} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="you"
         options={{
           title: "You",
@@ -55,6 +90,10 @@ export default function AppTabs() {
           ),
         }}
       />
+      <Tabs.Screen name="place/[id]" options={{ href: null, title: "Place" }} />
+      <Tabs.Screen name="onboarding" options={{ href: null, title: "Preferences" }} />
+      <Tabs.Screen name="new-trip" options={{ href: null, title: "New trip" }} />
+      <Tabs.Screen name="trip" options={{ href: null, title: "Trip" }} />
     </Tabs>
   );
 }
