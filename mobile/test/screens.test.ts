@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { INVITE_ALPHABET, isInviteCode } from "../../packages/shared/src/validation.ts";
-import { dataErrorMessage, RPC_SETUP_MESSAGE, SCHEMA_SETUP_MESSAGE, STORAGE_SETUP_MESSAGE } from "../lib/errors.ts";
+import { BADGE_ACTIVITY_SETUP_MESSAGE, dataErrorMessage, RPC_SETUP_MESSAGE, SCHEMA_SETUP_MESSAGE, STORAGE_SETUP_MESSAGE } from "../lib/errors.ts";
 
 function inviteCode() {
   let code = "";
@@ -27,6 +27,7 @@ test("invite codes use the shared alphabet", () => {
 test("schema and storage errors name the SQL Sage must apply", () => {
   assert.equal(dataErrorMessage(new Error("Could not find the table public.profiles in the schema cache")), SCHEMA_SETUP_MESSAGE);
   assert.equal(dataErrorMessage(new Error("Could not find the function public.join_trip")), RPC_SETUP_MESSAGE);
+  assert.equal(dataErrorMessage(new Error("Could not find the function public.badge_activity_group")), BADGE_ACTIVITY_SETUP_MESSAGE);
   assert.equal(dataErrorMessage(new Error("Bucket not found")), STORAGE_SETUP_MESSAGE);
 });
 
